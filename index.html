@@ -1,0 +1,3293 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>СЕКТОР ОРИОН-ПРАЙМ // ТВД // READ-ONLY VIEW</title>
+<style>
+  :root {
+    --bg: #050806;
+    --bg-elev: rgba(8, 14, 10, 0.92);
+    --bg-card: rgba(11, 20, 14, 0.85);
+    --accent: #33ff66;
+    --accent-rgb: 51, 255, 102;
+    --accent-dim: rgba(51, 255, 102, 0.22);
+    --accent-mid: rgba(51, 255, 102, 0.55);
+    --accent-soft: rgba(51, 255, 102, 0.08);
+    --danger: #ff4d5a;
+    --text: #d6ffe0;
+    --text-muted: rgba(214, 255, 224, 0.58);
+    --border: rgba(51, 255, 102, 0.28);
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'Fira Code', 'Cascadia Mono', 'Consolas', monospace;
+  }
+
+  body[data-theme="amber"] {
+    --bg: #080603;
+    --bg-elev: rgba(16, 12, 6, 0.92);
+    --bg-card: rgba(22, 16, 8, 0.85);
+    --accent: #ffb000;
+    --accent-rgb: 255, 176, 0;
+    --accent-dim: rgba(255, 176, 0, 0.22);
+    --accent-mid: rgba(255, 176, 0, 0.55);
+    --accent-soft: rgba(255, 176, 0, 0.08);
+    --text: #ffeac2;
+    --text-muted: rgba(255, 234, 194, 0.58);
+    --border: rgba(255, 176, 0, 0.28);
+  }
+
+  body[data-theme="cyan"] {
+    --bg: #05080b;
+    --bg-elev: rgba(7, 13, 19, 0.92);
+    --bg-card: rgba(10, 18, 26, 0.85);
+    --accent: #22e6ff;
+    --accent-rgb: 34, 230, 255;
+    --accent-dim: rgba(34, 230, 255, 0.22);
+    --accent-mid: rgba(34, 230, 255, 0.55);
+    --accent-soft: rgba(34, 230, 255, 0.08);
+    --text: #d4f9ff;
+    --text-muted: rgba(212, 249, 255, 0.58);
+    --border: rgba(34, 230, 255, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top status bar */
+  #topbar {
+    height: 40px;
+    flex-shrink: 0;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .topbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    padding: 2px 6px;
+    border: 1px solid var(--accent-dim);
+    background: var(--accent-soft);
+    white-space: nowrap;
+  }
+
+  .inline-edit {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 3px 6px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .inline-edit:hover {
+    border-color: var(--border);
+  }
+
+  .inline-edit:focus {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  #input-map-title {
+    font-weight: 700;
+    width: 210px;
+    color: var(--accent);
+  }
+
+  #input-map-turn {
+    width: 150px;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+
+  .status-readout {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mode-pill {
+    font-size: 11px;
+    color: var(--bg);
+    background: var(--accent);
+    font-weight: 700;
+    padding: 2px 8px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .ro-pill {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  /* Main workspace */
+  #workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  #viewport-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: var(--bg);
+  }
+
+  #galaxy-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  #galaxy-canvas.dragging {
+    cursor: grabbing;
+  }
+
+  #galaxy-canvas.crosshair {
+    cursor: crosshair;
+  }
+
+  #galaxy-canvas.pointer {
+    cursor: pointer;
+  }
+
+  /* Bottom HUD toolbar over canvas */
+  #canvas-hud-bottom {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+
+  .hud-panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    backdrop-filter: blur(4px);
+    pointer-events: auto;
+  }
+
+  .hud-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    align-self: flex-start;
+    pointer-events: auto;
+  }
+
+  /* Hover tooltip */
+  #map-tooltip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 18;
+    background: var(--bg-elev);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.18);
+    padding: 8px 10px;
+    max-width: 270px;
+    display: none;
+  }
+
+  .tt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .tt-name {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  .tt-tag {
+    font-size: 10px;
+    padding: 1px 4px;
+    border: 1px solid currentColor;
+  }
+
+  .tt-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .tt-note {
+    font-size: 11px;
+    color: var(--text);
+    border-top: 1px dashed var(--border);
+    padding-top: 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Sidebar */
+  #sidebar {
+    width: 340px;
+    flex-shrink: 0;
+    background: var(--bg-elev);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 15;
+    transition: width 0.18s ease, border-width 0.18s ease;
+    overflow: hidden;
+  }
+
+  #sidebar.collapsed {
+    width: 0;
+    border-left-width: 0;
+  }
+
+  #sidebar-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 9px 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .tab-btn:last-child {
+    border-right: none;
+  }
+
+  .tab-btn:hover {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .tab-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-weight: 700;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  #sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+  }
+
+  #sidebar-body::-webkit-scrollbar,
+  .scroll-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  #sidebar-body::-webkit-scrollbar-track,
+  .scroll-list::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  #sidebar-body::-webkit-scrollbar-thumb,
+  .scroll-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+  }
+
+  .tab-pane {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tab-pane.active {
+    display: flex;
+  }
+
+  .sec-box {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sec-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Buttons & Form controls */
+  .btn {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .btn.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .btn.primary {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn.danger {
+    border-color: rgba(255, 77, 90, 0.45);
+    color: var(--danger);
+  }
+
+  .btn.danger:hover:not(:disabled) {
+    background: rgba(255, 77, 90, 0.18);
+    border-color: var(--danger);
+  }
+
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-sm {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+
+  .btn-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 6px;
+    outline: none;
+    width: 100%;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 52px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  input[type="color"] {
+    width: 28px;
+    height: 24px;
+    border: 1px solid var(--border);
+    background: transparent;
+    padding: 1px;
+    cursor: pointer;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 2px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+
+  .check-row:hover {
+    color: var(--accent);
+  }
+
+  .check-row input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  .scroll-list {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 1px solid rgba(var(--accent-rgb), 0.14);
+    background: rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    font-size: 11px;
+  }
+
+  .list-item:hover {
+    border-color: var(--border);
+    background: var(--accent-soft);
+  }
+
+  .list-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .dot-swatch {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .faction-card {
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .faction-card-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .faction-tag-input {
+    width: 54px !important;
+    text-transform: uppercase;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .muted {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  .status-msg {
+    font-size: 10px;
+    line-height: 1.45;
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.35);
+    display: none;
+    word-break: break-word;
+  }
+
+  .status-msg.show { display: block; }
+  .status-msg.warn {
+    border-color: #ffb000;
+    color: #ffd57a;
+    background: rgba(255, 176, 0, 0.10);
+  }
+  .status-msg.ok {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  [data-ro-only] { display: none !important; }
+  body[data-readonly="1"] [data-editor-only] { display: none !important; }
+  body[data-readonly="1"] [data-ro-only] { display: flex !important; }
+  body[data-readonly="1"] #tab-layers,
+  body[data-readonly="1"] #tab-export {
+    display: flex !important;
+    margin-top: 10px;
+  }
+
+  /* CRT Scanlines & Vignette */
+  #crt-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background:
+      linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      ),
+      radial-gradient(
+        ellipse at center,
+        rgba(0, 0, 0, 0) 62%,
+        rgba(0, 0, 0, 0.48) 100%
+      );
+    background-size: 100% 3px, 100% 100%;
+    opacity: 0.72;
+  }
+
+  body.no-crt #crt-overlay {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    #input-map-title { width: 130px; }
+    #input-map-turn { width: 105px; }
+    .status-readout.hide-sm { display: none; }
+    #sidebar { width: 295px; }
+  }
+
+  @media (max-width: 767px) {
+    #topbar {
+      padding: 0 6px;
+      gap: 6px;
+    }
+    .brand-badge, #readout-mode { display: none; }
+    #input-map-title { width: 110px; font-size: 11px; }
+    #input-map-turn { width: 85px; font-size: 10px; }
+    #sidebar {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: min(320px, 88vw);
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.72);
+    }
+    #sidebar.collapsed {
+      width: 0;
+      box-shadow: none;
+    }
+    #hud-hint { display: none; }
+  }
+</style>
+</head>
+<body data-theme="green" data-readonly="1">
+<div id="app">
+  <!-- TOP STATUS BAR -->
+  <header id="topbar">
+    <div class="topbar-group">
+      
+      
+      
+      <span id="ro-map-title" data-ro-only="1" style="font-weight:700; color:var(--accent); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">СЕКТОР ОРИОН-ПРАЙМ // ТВД</span>
+      <span id="ro-map-turn" data-ro-only="1" style="color:var(--text-muted); font-size:10px; white-space:nowrap;">// ХОД 014 // 2284.07</span>
+    </div>
+
+    
+
+    <div class="topbar-group">
+      <span class="ro-pill" data-ro-only="1">READ-ONLY VIEW</span>
+      
+      
+      
+      
+      <button id="btn-toggle-sidebar" class="btn btn-sm primary" title="Свернуть/развернуть панель">ПАНЕЛЬ ▸</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div id="workspace">
+    <div id="viewport-wrap">
+      <canvas id="galaxy-canvas" width="1485" height="985" class=""></canvas>
+
+      <!-- HOVER TOOLTIP -->
+      <div id="map-tooltip" style="display: none; left: 732.8px; top: 414.4px;">
+        <div class="tt-head">
+          <span class="tt-name" id="tt-name">Молот</span>
+          <span class="tt-tag" id="tt-tag" style="color: rgb(255, 77, 90);">[БАГ]</span>
+        </div>
+        <div class="tt-meta" id="tt-meta">Укреплённая • X:120 Y:24 Z:20</div>
+        <div class="tt-note" id="tt-note" style="display: block;">Плацдарм ударной эскадры. Высокая концентрация дредноутов.</div>
+      </div>
+
+      <!-- BOTTOM FLOATING HUD -->
+      <div id="canvas-hud-bottom">
+        <div class="hud-row">
+          <div class="hud-panel" id="hud-tools">
+            <button class="btn btn-sm active" id="btn-mode-select" data-mode="select" title="Просмотр систем [1]">1 ОСМОТР</button>
+            
+            
+            
+            <button class="btn btn-sm" id="btn-mode-ruler" data-mode="ruler" title="Измерить расстояние [2]">2 ЛИНЕЙКА</button>
+          </div>
+
+          <div class="hud-panel">
+            <button class="btn btn-sm" id="cam-top" title="Вид сверху (2D)">2D</button>
+            <button class="btn btn-sm" id="cam-iso" title="Изометрия (2D+)">2D+</button>
+            <button class="btn btn-sm" id="cam-reset" title="Сброс камеры">СБРОС</button>
+          </div>
+        </div>
+        <div class="hud-hint" id="hud-hint">ЛКМ / 1 палец: вращение • ЛКМ (система): осмотр • Колесо / 2 пальца: зум и сдвиг • ПКМ / Shift: сдвиг</div>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE SIDEBAR -->
+    <aside id="sidebar">
+      
+
+      <div id="sidebar-body">
+        <!-- READ-ONLY SYSTEM / RULER INFO BOX -->
+        <div class="sec-box" id="ro-info-box" data-ro-only="1">
+          <div class="sec-title">
+            <span id="ro-info-title">Данные объекта</span>
+          </div>
+          <div id="ro-info-content" class="muted">
+            Кликните или наведите на звёздную систему для просмотра принадлежности и заметки.
+          </div>
+        </div>
+
+        <!-- TAB: OBJECTS -->
+        
+
+        <!-- TAB: FACTIONS -->
+        
+
+        <!-- TAB: LAYERS -->
+        <section class="tab-pane" id="tab-layers">
+          <div class="sec-box">
+            <div class="sec-title">Видимость слоёв</div>
+            <label class="check-row"><span>Сетка и координаты</span><input type="checkbox" data-layer="grid"></label>
+            <label class="check-row"><span>Ножки высоты (drop-lines)</span><input type="checkbox" data-layer="dropLines"></label>
+            <label class="check-row"><span>Гиперлинии</span><input type="checkbox" data-layer="hyperlines"></label>
+            <label class="check-row"><span>Границы государств</span><input type="checkbox" data-layer="borders"></label>
+            <label class="check-row"><span>Названия систем</span><input type="checkbox" data-layer="systemNames"></label>
+            <label class="check-row"><span>Названия секторов</span><input type="checkbox" data-layer="sectorNames"></label>
+            <label class="check-row"><span>Легенда (на карте)</span><input type="checkbox" data-layer="legend"></label>
+          </div>
+
+          <div class="sec-box">
+            <div class="sec-title">Стиль границ государств</div>
+            <div class="btn-grid-3" id="border-style-group">
+              <button class="btn btn-sm" data-bstyle="off">Выкл</button>
+              <button class="btn btn-sm" data-bstyle="stroke">Контур</button>
+              <button class="btn btn-sm active" data-bstyle="fill_stroke">Заливка</button>
+            </div>
+          </div>
+
+          <div class="sec-box">
+            <div class="sec-title">Терминал и CRT</div>
+            <div class="btn-grid-3">
+              <button class="btn btn-sm theme-btn active" data-theme="green">Green CRT</button>
+              <button class="btn btn-sm theme-btn" data-theme="amber">Amber CRT</button>
+              <button class="btn btn-sm theme-btn" data-theme="cyan">Cyan CRT</button>
+            </div>
+            <label class="check-row" style="margin-top:4px;">
+              <span>Эффект CRT (scanlines + виньетка)</span>
+              <input type="checkbox" id="chk-crt-layer" checked="">
+            </label>
+          </div>
+
+          <div class="sec-box">
+            <div class="sec-title">Пресеты камеры</div>
+            <div class="btn-grid">
+              <button class="btn" id="cam-top-2">Вид сверху (2D)</button>
+              <button class="btn" id="cam-iso-2">Изометрия (2D+)</button>
+            </div>
+            <button class="btn" id="cam-reset-2">Сброс камеры</button>
+          </div>
+        </section>
+
+        <!-- TAB: GENERATOR -->
+        
+
+        <!-- TAB: EXPORT -->
+        <section class="tab-pane active" id="tab-export">
+          
+
+          
+
+          <div class="sec-box">
+            <div class="sec-title">Экспорт High-Res PNG</div>
+            <label class="field">
+              Разрешение рендера
+              <select id="export-res">
+                <option value="1920x1080">1920 × 1080 (Full HD)</option>
+                <option value="2560x1440">2560 × 1440 (2K QHD)</option>
+                <option value="3840x2160">3840 × 2160 (4K UHD)</option>
+              </select>
+            </label>
+            <label class="check-row"><span>Включить CRT-эффект</span><input type="checkbox" id="exp-crt" checked=""></label>
+            <label class="check-row"><span>Включить рамку и заголовок карты</span><input type="checkbox" id="exp-frame" checked=""></label>
+            <label class="check-row"><span>Включить легенду фракций</span><input type="checkbox" id="exp-legend" checked=""></label>
+            <button class="btn primary" id="btn-export-png">⎙ ЭКСПОРТИРОВАТЬ PNG</button>
+            <div class="muted" id="export-status"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="crt-overlay"></div>
+
+<script id="astra-embedded-data">
+window.__ASTRA_READONLY__ = true;
+window.__ASTRA_EMBEDDED__ = {"app":"ASTRA-NAV-2D+","version":1,"camera":{"targetX":0,"targetZ":0,"yaw":-0.52,"pitch":0.62,"zoom":1.05},"state":{"meta":{"title":"СЕКТОР ОРИОН-ПРАЙМ // ТВД","turn":"ХОД 014 // 2284.07","theme":"green","crt":true,"borderStyle":"fill_stroke","layers":{"grid":true,"dropLines":true,"hyperlines":true,"borders":true,"systemNames":true,"sectorNames":true,"legend":true}},"factions":[{"id":"fac_ter","name":"Терранский Протекторат","tag":"ТЕР","color":"#33ff66"},{"id":"fac_ast","name":"Астральный Конкордат","tag":"АСТ","color":"#22e6ff"},{"id":"fac_krm","name":"Багряный Доминион","tag":"БАГ","color":"#ff4d5a"},{"id":"fac_syn","name":"Синдикат Кольца","tag":"СИН","color":"#ffb000"}],"systems":[{"id":"s1","name":"Терра Нова","x":-175,"y":12,"z":-65,"factionId":"fac_ter","icon":"capital","note":"Столица Протектората. Орбитальные верфи класса «Титан» и штаб 1-го Флота."},{"id":"s2","name":"Аванпост Арк","x":-105,"y":-14,"z":-20,"factionId":"fac_ter","icon":"fortress","note":"Пограничный бастион на подступах к Золотому Тракту."},{"id":"s3","name":"Валькирия","x":-225,"y":20,"z":-125,"factionId":"fac_ter","icon":"normal","note":"Аграрный мир и резервные топливные хранилища."},{"id":"s4","name":"Гиперион","x":-145,"y":-8,"z":-140,"factionId":"fac_ter","icon":"beacon","note":"Дальний гипермаяк корректировки флота."},{"id":"s5","name":"Железный Клин","x":-75,"y":18,"z":-105,"factionId":"fac_ter","icon":"fortress","note":"Укреплённый рубеж напротив сектора Доминиона."},{"id":"s6","name":"Кеплер-9","x":-255,"y":-18,"z":-30,"factionId":"fac_ter","icon":"normal","note":"Тихая шахтёрская колония в поясе астероидов."},{"id":"s7","name":"Элизиум","x":-170,"y":6,"z":35,"factionId":"fac_ter","icon":"normal","note":"Крупный торговый перевалочный узел."},{"id":"s8","name":"Люминарис","x":-45,"y":15,"z":185,"factionId":"fac_ast","icon":"capital","note":"Столица Конкордата. Академия астронавигации и Совет Семи."},{"id":"s9","name":"Вега-Прайм","x":-115,"y":-12,"z":135,"factionId":"fac_ast","icon":"normal","note":"Научный центр ксеноархеологии."},{"id":"s10","name":"Серебряный Мост","x":-10,"y":22,"z":110,"factionId":"fac_ast","icon":"beacon","note":"Ключевой навигационный узел северной магистрали."},{"id":"s11","name":"Омега-Туле","x":-135,"y":26,"z":245,"factionId":"fac_ast","icon":"fortress","note":"Северный щит. Автономные батареи ПКО."},{"id":"s12","name":"Селена","x":45,"y":-16,"z":225,"factionId":"fac_ast","icon":"normal","note":"Орбитальные крио-лаборатории."},{"id":"s13","name":"Аврора","x":65,"y":8,"z":145,"factionId":"fac_ast","icon":"normal","note":"Пограничная верфь лёгких крейсеров."},{"id":"s14","name":"Крон-Арес","x":190,"y":-10,"z":65,"factionId":"fac_krm","icon":"capital","note":"Цитадель Багряного Доминиона. Военная диктатура маршала Векса."},{"id":"s15","name":"Молот","x":120,"y":24,"z":20,"factionId":"fac_krm","icon":"fortress","note":"Плацдарм ударной эскадры. Высокая концентрация дредноутов."},{"id":"s16","name":"Стигия","x":245,"y":16,"z":135,"factionId":"fac_krm","icon":"normal","note":"Тяжёлая металлургия и рудники титаната."},{"id":"s17","name":"Драконис","x":165,"y":-22,"z":155,"factionId":"fac_krm","icon":"fortress","note":"Укрепрайон на северном фланге."},{"id":"s18","name":"Бастион-IV","x":265,"y":-6,"z":15,"factionId":"fac_krm","icon":"normal","note":"Учебный полигон штурмового корпуса."},{"id":"s19","name":"Пепельный Край","x":185,"y":28,"z":-35,"factionId":"fac_krm","icon":"beacon","note":"Ретранслятор дальнего обнаружения."},{"id":"s20","name":"Порт-Фортуна","x":55,"y":-14,"z":-185,"factionId":"fac_syn","icon":"capital","note":"Вольный мегаполис Синдиката. Чёрный рынок, биржа наёмников."},{"id":"s21","name":"Золотой Шлюз","x":-10,"y":10,"z":-145,"factionId":"fac_syn","icon":"beacon","note":"Таможенный пост на пересечении трёх магистралей."},{"id":"s22","name":"Мидас","x":125,"y":16,"z":-155,"factionId":"fac_syn","icon":"normal","note":"Добыча редких изотопов и гелия-3."},{"id":"s23","name":"Тартар","x":165,"y":-26,"z":-230,"factionId":"fac_syn","icon":"fortress","note":"Скрытая база корсаров и док ремонта."},{"id":"s24","name":"Оазис-7","x":25,"y":20,"z":-255,"factionId":"fac_syn","icon":"normal","note":"Вольный порт на самой кромке Внешнего Предела."},{"id":"s25","name":"Кайман","x":95,"y":-8,"z":-90,"factionId":"fac_syn","icon":"normal","note":"Контрабандистский перевалочный пункт."},{"id":"s26","name":"Сингулярность-0","x":5,"y":0,"z":10,"factionId":null,"icon":"anomaly","note":"Гравитационная воронка Ядра. Нестабильные гиперкоридоры; навигация опасна."},{"id":"s27","name":"Древний Монолит","x":55,"y":34,"z":55,"factionId":null,"icon":"anomaly","note":"Неизученный артефакт Предтеч на орбите белого карлика."},{"id":"s28","name":"Свободный Предел","x":-45,"y":-20,"z":35,"factionId":null,"icon":"beacon","note":"Нейтральная дипломатическая станция для переговоров."},{"id":"s29","name":"Разлом Сциллы","x":40,"y":-30,"z":-45,"factionId":null,"icon":"anomaly","note":"Магнитная буря. Корабли без экранирования теряют ход."},{"id":"s30","name":"Кассандра","x":-230,"y":14,"z":115,"factionId":null,"icon":"normal","note":"Спорная колония в буферной зоне между Протекторатом и Конкордатом."},{"id":"s31","name":"Мёртвая Звезда","x":255,"y":-25,"z":-125,"factionId":null,"icon":"anomaly","note":"Разрушенная система с обломками древнего флота."},{"id":"s32","name":"Перекрёсток","x":-75,"y":4,"z":-210,"factionId":null,"icon":"normal","note":"Независимый ремонтный док для торговых караванов."}],"hyperlines":[{"id":"h1","a":"s1","b":"s2","type":"trade"},{"id":"h2","a":"s1","b":"s3","type":"standard"},{"id":"h3","a":"s1","b":"s6","type":"standard"},{"id":"h4","a":"s1","b":"s7","type":"trade"},{"id":"h5","a":"s3","b":"s4","type":"standard"},{"id":"h6","a":"s4","b":"s5","type":"standard"},{"id":"h7","a":"s2","b":"s5","type":"standard"},{"id":"h8","a":"s7","b":"s30","type":"standard"},{"id":"h9","a":"s8","b":"s9","type":"trade"},{"id":"h10","a":"s8","b":"s10","type":"trade"},{"id":"h11","a":"s8","b":"s11","type":"standard"},{"id":"h12","a":"s8","b":"s12","type":"standard"},{"id":"h13","a":"s12","b":"s13","type":"standard"},{"id":"h14","a":"s10","b":"s13","type":"standard"},{"id":"h15","a":"s9","b":"s30","type":"standard"},{"id":"h16","a":"s14","b":"s15","type":"trade"},{"id":"h17","a":"s14","b":"s16","type":"standard"},{"id":"h18","a":"s14","b":"s18","type":"standard"},{"id":"h19","a":"s14","b":"s19","type":"standard"},{"id":"h20","a":"s16","b":"s17","type":"standard"},{"id":"h21","a":"s13","b":"s17","type":"unstable"},{"id":"h22","a":"s20","b":"s21","type":"trade"},{"id":"h23","a":"s20","b":"s22","type":"trade"},{"id":"h24","a":"s20","b":"s24","type":"standard"},{"id":"h25","a":"s22","b":"s23","type":"standard"},{"id":"h26","a":"s22","b":"s25","type":"standard"},{"id":"h27","a":"s21","b":"s5","type":"trade"},{"id":"h28","a":"s21","b":"s32","type":"standard"},{"id":"h29","a":"s3","b":"s32","type":"unstable"},{"id":"h30","a":"s2","b":"s28","type":"trade"},{"id":"h31","a":"s10","b":"s28","type":"trade"},{"id":"h32","a":"s28","b":"s26","type":"unstable"},{"id":"h33","a":"s26","b":"s27","type":"unstable"},{"id":"h34","a":"s26","b":"s29","type":"unstable"},{"id":"h35","a":"s15","b":"s27","type":"standard"},{"id":"h36","a":"s15","b":"s29","type":"unstable"},{"id":"h37","a":"s25","b":"s29","type":"standard"},{"id":"h38","a":"s19","b":"s25","type":"unstable"},{"id":"h39","a":"s19","b":"s31","type":"unstable"},{"id":"h40","a":"s23","b":"s31","type":"unstable"}],"sectors":[{"id":"sec1","name":"БАСТИОН ТЕРРЫ","x":-175,"z":-75,"scale":1},{"id":"sec2","name":"СЕВЕРНЫЙ КОНТУР","x":-25,"z":185,"scale":1},{"id":"sec3","name":"АРЕСОВА МАРКА","x":195,"z":75,"scale":1},{"id":"sec4","name":"ЗОЛОТОЙ ТРАКТ","x":65,"z":-180,"scale":1},{"id":"sec5","name":"ТУМАННОСТЬ ЯДРА","x":10,"z":10,"scale":1.15}]}};
+</script><script id="core-engine">
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 0. READ-ONLY BOOTSTRAP DETECTION & COMPACT BINARY / URL COMPRESSION
+   * ========================================================================== */
+  const rawHash = window.location.hash || '';
+  const rawSearch = window.location.search || '';
+  const pMatch = rawHash.match(/^#p=([A-Za-z0-9_-]+)$/);
+  const mMatch = rawHash.match(/^#m=([A-Za-z0-9._-]+)$/);
+  const viewMatch = rawHash.match(/^#view=([A-Za-z0-9._-]+)$/);
+  const srcHashMatch = rawHash.match(/^#src=(.+)$/);
+  const srcParam = new URLSearchParams(rawSearch).get('src');
+  const srcUrl = srcHashMatch ? decodeURIComponent(srcHashMatch[1]) : (srcParam || null);
+  const hasEmbedded = Boolean(window.__ASTRA_EMBEDDED__);
+  const isReadOnly = Boolean(window.__ASTRA_READONLY__ || hasEmbedded || pMatch || mMatch || viewMatch || srcUrl);
+  window.__ASTRA_READONLY__ = isReadOnly;
+
+  const THEME_LIST = ['green', 'amber', 'cyan'];
+  const BSTYLE_LIST = ['off', 'stroke', 'fill_stroke'];
+  const LAYER_KEYS = ['grid', 'dropLines', 'hyperlines', 'borders', 'systemNames', 'sectorNames', 'legend'];
+  const ICON_IDS_PACK = ['normal', 'capital', 'fortress', 'anomaly', 'beacon'];
+  const LINE_IDS_PACK = ['standard', 'unstable', 'trade'];
+
+  class BinWriter {
+    constructor(cap = 512) {
+      this.buf = new Uint8Array(cap);
+      this.view = new DataView(this.buf.buffer);
+      this.pos = 0;
+      this.enc = new TextEncoder();
+    }
+    ensure(n) {
+      if (this.pos + n <= this.buf.length) return;
+      let next = this.buf.length * 2;
+      while (next < this.pos + n) next *= 2;
+      const nb = new Uint8Array(next);
+      nb.set(this.buf);
+      this.buf = nb;
+      this.view = new DataView(this.buf.buffer);
+    }
+    u8(v) { this.ensure(1); this.buf[this.pos++] = v & 255; }
+    u16(v) { this.ensure(2); this.view.setUint16(this.pos, v, true); this.pos += 2; }
+    i16(v) { this.ensure(2); this.view.setInt16(this.pos, v, true); this.pos += 2; }
+    varUint(v) {
+      v = Math.max(0, v >>> 0);
+      while (v >= 0x80) { this.u8((v & 0x7f) | 0x80); v >>>= 7; }
+      this.u8(v);
+    }
+    str(s) {
+      const b = this.enc.encode(s || '');
+      this.varUint(b.length);
+      this.ensure(b.length);
+      this.buf.set(b, this.pos);
+      this.pos += b.length;
+    }
+    finish() { return this.buf.subarray(0, this.pos); }
+  }
+
+  class BinReader {
+    constructor(bytes) {
+      this.buf = bytes;
+      this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      this.pos = 0;
+      this.dec = new TextDecoder();
+    }
+    u8() { return this.buf[this.pos++]; }
+    u16() { const v = this.view.getUint16(this.pos, true); this.pos += 2; return v; }
+    i16() { const v = this.view.getInt16(this.pos, true); this.pos += 2; return v; }
+    varUint() {
+      let v = 0, shift = 0;
+      while (this.pos < this.buf.length) {
+        const b = this.buf[this.pos++];
+        v |= (b & 0x7f) << shift;
+        if ((b & 0x80) === 0) return v >>> 0;
+        shift += 7;
+      }
+      throw new Error('Повреждённый бинарный поток');
+    }
+    str() {
+      const len = this.varUint();
+      const slice = this.buf.subarray(this.pos, this.pos + len);
+      this.pos += len;
+      return this.dec.decode(slice);
+    }
+  }
+
+  function parseHexRGB(hex) {
+    if (!hex || hex[0] !== '#') return [51, 255, 102];
+    let h = hex.slice(1);
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h, 16);
+    if (Number.isNaN(n)) return [51, 255, 102];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function toHexRGB(r, g, b) {
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
+  function packBinaryState(st, c, opts = {}) {
+    const w = new BinWriter(1024);
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    w.u8(2); // version 2
+
+    // Camera (10 bytes), yaw normalized to [-PI, PI]
+    const nyaw = ((c.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    w.i16(cl(Math.round(c.targetX * 10), -32767, 32767));
+    w.i16(cl(Math.round(c.targetZ * 10), -32767, 32767));
+    w.i16(cl(Math.round(nyaw * 1000), -32767, 32767));
+    w.i16(cl(Math.round(c.pitch * 1000), -32767, 32767));
+    w.u16(cl(Math.round(c.zoom * 1000), 100, 65000));
+
+    // Meta bitmask + title/turn
+    const tIdx = Math.max(0, THEME_LIST.indexOf(st.meta.theme));
+    const bIdx = Math.max(0, BSTYLE_LIST.indexOf(st.meta.borderStyle));
+    let flags = (tIdx & 3) | ((st.meta.crt !== false ? 1 : 0) << 2) | ((bIdx & 3) << 3);
+    LAYER_KEYS.forEach((k, i) => {
+      if (st.meta.layers?.[k]) flags |= (1 << (5 + i));
+    });
+    w.u16(flags);
+    w.str(st.meta.title || '');
+    w.str(st.meta.turn || '');
+
+    // Factions
+    const facMap = new Map();
+    w.varUint(st.factions.length);
+    st.factions.forEach((f, idx) => {
+      facMap.set(f.id, idx);
+      const [r, g, b] = parseHexRGB(f.color);
+      w.u8(r); w.u8(g); w.u8(b);
+      w.str(f.tag || '');
+      w.str(f.name || '');
+    });
+
+    // Systems
+    const sysMap = new Map();
+    const stripNotes = !!opts.stripNotes;
+    w.varUint(st.systems.length);
+    st.systems.forEach((s, idx) => {
+      sysMap.set(s.id, idx);
+      w.i16(cl(Math.round(s.x * 10), -32767, 32767));
+      w.i16(cl(Math.round(s.y * 10), -32767, 32767));
+      w.i16(cl(Math.round(s.z * 10), -32767, 32767));
+      const fIdx = (s.factionId && facMap.has(s.factionId)) ? facMap.get(s.factionId) + 1 : 0;
+      w.varUint(fIdx);
+      const iIdx = ICON_IDS_PACK.indexOf(s.icon);
+      w.u8(iIdx >= 0 ? iIdx : 0);
+      w.str(s.name || '');
+      w.str(stripNotes ? '' : (s.note || ''));
+    });
+
+    // Hyperlines
+    const validLines = st.hyperlines.filter(h => sysMap.has(h.a) && sysMap.has(h.b));
+    w.varUint(validLines.length);
+    for (const hl of validLines) {
+      w.varUint(sysMap.get(hl.a));
+      w.varUint(sysMap.get(hl.b));
+      const lIdx = LINE_IDS_PACK.indexOf(hl.type);
+      w.u8(lIdx >= 0 ? lIdx : 0);
+    }
+
+    // Sectors
+    w.varUint(st.sectors.length);
+    for (const sec of st.sectors) {
+      w.i16(cl(Math.round(sec.x * 10), -32767, 32767));
+      w.i16(cl(Math.round(sec.z * 10), -32767, 32767));
+      w.u8(cl(Math.round((sec.scale || 1) * 100), 10, 255));
+      w.str(sec.name || '');
+    }
+
+    return w.finish();
+  }
+
+  function unpackBinaryState(bytes) {
+    const r = new BinReader(bytes);
+    const ver = r.u8();
+    if (ver !== 2) throw new Error('Неподдерживаемая версия снимка: ' + ver);
+
+    const camera = {
+      targetX: r.i16() / 10,
+      targetZ: r.i16() / 10,
+      yaw: r.i16() / 1000,
+      pitch: r.i16() / 1000,
+      zoom: r.u16() / 1000
+    };
+
+    const flags = r.u16();
+    const layers = {};
+    LAYER_KEYS.forEach((k, i) => { layers[k] = Boolean((flags >> (5 + i)) & 1); });
+
+    const meta = {
+      title: r.str(),
+      turn: r.str(),
+      theme: THEME_LIST[flags & 3] || 'green',
+      crt: Boolean((flags >> 2) & 1),
+      borderStyle: BSTYLE_LIST[(flags >> 3) & 3] || 'fill_stroke',
+      layers
+    };
+
+    const fCount = r.varUint();
+    const factions = [];
+    for (let i = 0; i < fCount; i++) {
+      const cr = r.u8(), cg = r.u8(), cb = r.u8();
+      const tag = r.str();
+      const name = r.str();
+      factions.push({ id: 'f' + i, name, tag, color: toHexRGB(cr, cg, cb) });
+    }
+
+    const sCount = r.varUint();
+    const systems = [];
+    for (let i = 0; i < sCount; i++) {
+      const x = r.i16() / 10;
+      const y = r.i16() / 10;
+      const z = r.i16() / 10;
+      const fIdx = r.varUint();
+      const iconIdx = r.u8();
+      const name = r.str();
+      const note = r.str();
+      systems.push({
+        id: 's' + i,
+        name,
+        x, y, z,
+        factionId: fIdx > 0 && factions[fIdx - 1] ? factions[fIdx - 1].id : null,
+        icon: ICON_IDS_PACK[iconIdx] || 'normal',
+        note
+      });
+    }
+
+    const hCount = r.varUint();
+    const hyperlines = [];
+    for (let i = 0; i < hCount; i++) {
+      const ia = r.varUint();
+      const ib = r.varUint();
+      const lIdx = r.u8();
+      if (systems[ia] && systems[ib]) {
+        hyperlines.push({
+          id: 'h' + i,
+          a: systems[ia].id,
+          b: systems[ib].id,
+          type: LINE_IDS_PACK[lIdx] || 'standard'
+        });
+      }
+    }
+
+    const secCount = r.varUint();
+    const sectors = [];
+    for (let i = 0; i < secCount; i++) {
+      const x = r.i16() / 10;
+      const z = r.i16() / 10;
+      const scale = r.u8() / 100;
+      const name = r.str();
+      sectors.push({ id: 'sec' + i, name, x, z, scale });
+    }
+
+    return { camera, state: { meta, factions, systems, hyperlines, sectors } };
+  }
+
+  function uint8ToBase64Url(bytes) {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToUint8(str) {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function deflateRaw(bytes) {
+    const cs = new CompressionStream('deflate-raw');
+    const writer = cs.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const buf = await new Response(cs.readable).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function inflateRaw(bytes) {
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const buf = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function compressCompactMap(st, c, opts) {
+    const raw = packBinaryState(st, c, opts);
+    if (typeof CompressionStream !== 'undefined') {
+      const packed = await deflateRaw(raw);
+      return uint8ToBase64Url(packed);
+    }
+    return 'u.' + uint8ToBase64Url(raw);
+  }
+
+  async function decompressCompactToken(token) {
+    if (token.startsWith('u.')) {
+      return unpackBinaryState(base64UrlToUint8(token.slice(2)));
+    }
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Браузер не поддерживает DecompressionStream');
+    }
+    const raw = await inflateRaw(base64UrlToUint8(token));
+    return unpackBinaryState(raw);
+  }
+
+  async function decompressLegacyViewToken(token) {
+    if (token.startsWith('z1.')) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('Браузер не поддерживает DecompressionStream');
+      }
+      const raw = await inflateRaw(base64UrlToUint8(token.slice(3)));
+      return JSON.parse(new TextDecoder().decode(raw));
+    }
+    if (token.startsWith('u1.')) {
+      const bytes = base64UrlToUint8(token.slice(3));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    throw new Error('Неизвестный формат ссылки');
+  }
+
+  /* ============================================================================
+   * 1. THEMES, CONSTANTS & UTILITIES
+   * ========================================================================== */
+  const THEMES = {
+    green: { bg: '#050806', accent: '#33ff66', rgb: [51, 255, 102], text: '#d6ffe0' },
+    amber: { bg: '#080603', accent: '#ffb000', rgb: [255, 176, 0],  text: '#ffeac2' },
+    cyan:  { bg: '#05080b', accent: '#22e6ff', rgb: [34, 230, 255], text: '#d4f9ff' }
+  };
+
+  const ICON_TYPES = [
+    { id: 'normal',   label: 'Обычная' },
+    { id: 'capital',  label: 'Столица' },
+    { id: 'fortress', label: 'Укреплённая' },
+    { id: 'anomaly',  label: 'Аномалия' },
+    { id: 'beacon',   label: 'Маяк' }
+  ];
+
+  const LINE_TYPES = [
+    { id: 'standard', label: 'Стандартная' },
+    { id: 'unstable', label: 'Нестабильная' },
+    { id: 'trade',    label: 'Торговая / магистраль' }
+  ];
+
+  const MODE_LABELS = {
+    'select':     'РЕЖИМ: ВЫБОР',
+    'add-system': 'РЕЖИМ: + СИСТЕМА',
+    'connect':    'РЕЖИМ: ГИПЕРЛИНИЯ',
+    'add-sector': 'РЕЖИМ: + СЕКТОР',
+    'ruler':      'РЕЖИМ: ЛИНЕЙКА'
+  };
+
+  const PALETTE_PRESETS = ['#33ff66', '#22e6ff', '#ff4d5a', '#ffb000', '#b37dff', '#ff66cc', '#70ff00', '#ff8844'];
+
+  const MOUSE_ORBIT_SENS = 0.0055;
+  const TOUCH_ORBIT_SENS = 0.015; // ~2.7x mouse sensitivity so one swipe rotates 120-180 deg
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function uid(prefix) {
+    return prefix + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function hexToRgba(hex, alpha) {
+    if (!hex || hex[0] !== '#') return `rgba(51,255,102,${alpha})`;
+    let h = hex.slice(1);
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h, 16);
+    if (Number.isNaN(n)) return `rgba(51,255,102,${alpha})`;
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function dist2D(ax, az, bx, bz) {
+    return Math.hypot(ax - bx, az - bz);
+  }
+
+  function distPointToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-6) return Math.hypot(px - x1, py - y1);
+    const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  /* ============================================================================
+   * 2. APPLICATION STATE & DEMO GALAXY
+   * ========================================================================== */
+  function createDemoState() {
+    const factions = [
+      { id: 'fac_ter', name: 'Терранский Протекторат', tag: 'ТЕР', color: '#33ff66' },
+      { id: 'fac_ast', name: 'Астральный Конкордат',   tag: 'АСТ', color: '#22e6ff' },
+      { id: 'fac_krm', name: 'Багряный Доминион',      tag: 'БАГ', color: '#ff4d5a' },
+      { id: 'fac_syn', name: 'Синдикат Кольца',        tag: 'СИН', color: '#ffb000' }
+    ];
+
+    const systems = [
+      { id: 's1',  name: 'Терра Нова',     x: -175, y: 12,  z: -65,  factionId: 'fac_ter', icon: 'capital',  note: 'Столица Протектората. Орбитальные верфи класса «Титан» и штаб 1-го Флота.' },
+      { id: 's2',  name: 'Аванпост Арк',   x: -105, y: -14, z: -20,  factionId: 'fac_ter', icon: 'fortress', note: 'Пограничный бастион на подступах к Золотому Тракту.' },
+      { id: 's3',  name: 'Валькирия',      x: -225, y: 20,  z: -125, factionId: 'fac_ter', icon: 'normal',   note: 'Аграрный мир и резервные топливные хранилища.' },
+      { id: 's4',  name: 'Гиперион',       x: -145, y: -8,  z: -140, factionId: 'fac_ter', icon: 'beacon',   note: 'Дальний гипермаяк корректировки флота.' },
+      { id: 's5',  name: 'Железный Клин',  x: -75,  y: 18,  z: -105, factionId: 'fac_ter', icon: 'fortress', note: 'Укреплённый рубеж напротив сектора Доминиона.' },
+      { id: 's6',  name: 'Кеплер-9',       x: -255, y: -18, z: -30,  factionId: 'fac_ter', icon: 'normal',   note: 'Тихая шахтёрская колония в поясе астероидов.' },
+      { id: 's7',  name: 'Элизиум',        x: -170, y: 6,   z: 35,   factionId: 'fac_ter', icon: 'normal',   note: 'Крупный торговый перевалочный узел.' },
+
+      { id: 's8',  name: 'Люминарис',      x: -45,  y: 15,  z: 185,  factionId: 'fac_ast', icon: 'capital',  note: 'Столица Конкордата. Академия астронавигации и Совет Семи.' },
+      { id: 's9',  name: 'Вега-Прайм',     x: -115, y: -12, z: 135,  factionId: 'fac_ast', icon: 'normal',   note: 'Научный центр ксеноархеологии.' },
+      { id: 's10', name: 'Серебряный Мост',x: -10,  y: 22,  z: 110,  factionId: 'fac_ast', icon: 'beacon',   note: 'Ключевой навигационный узел северной магистрали.' },
+      { id: 's11', name: 'Омега-Туле',     x: -135, y: 26,  z: 245,  factionId: 'fac_ast', icon: 'fortress', note: 'Северный щит. Автономные батареи ПКО.' },
+      { id: 's12', name: 'Селена',         x: 45,   y: -16, z: 225,  factionId: 'fac_ast', icon: 'normal',   note: 'Орбитальные крио-лаборатории.' },
+      { id: 's13', name: 'Аврора',         x: 65,   y: 8,   z: 145,  factionId: 'fac_ast', icon: 'normal',   note: 'Пограничная верфь лёгких крейсеров.' },
+
+      { id: 's14', name: 'Крон-Арес',      x: 190,  y: -10, z: 65,   factionId: 'fac_krm', icon: 'capital',  note: 'Цитадель Багряного Доминиона. Военная диктатура маршала Векса.' },
+      { id: 's15', name: 'Молот',          x: 120,  y: 24,  z: 20,   factionId: 'fac_krm', icon: 'fortress', note: 'Плацдарм ударной эскадры. Высокая концентрация дредноутов.' },
+      { id: 's16', name: 'Стигия',         x: 245,  y: 16,  z: 135,  factionId: 'fac_krm', icon: 'normal',   note: 'Тяжёлая металлургия и рудники титаната.' },
+      { id: 's17', name: 'Драконис',       x: 165,  y: -22, z: 155,  factionId: 'fac_krm', icon: 'fortress', note: 'Укрепрайон на северном фланге.' },
+      { id: 's18', name: 'Бастион-IV',     x: 265,  y: -6,  z: 15,   factionId: 'fac_krm', icon: 'normal',   note: 'Учебный полигон штурмового корпуса.' },
+      { id: 's19', name: 'Пепельный Край', x: 185,  y: 28,  z: -35,  factionId: 'fac_krm', icon: 'beacon',   note: 'Ретранслятор дальнего обнаружения.' },
+
+      { id: 's20', name: 'Порт-Фортуна',   x: 55,   y: -14, z: -185, factionId: 'fac_syn', icon: 'capital',  note: 'Вольный мегаполис Синдиката. Чёрный рынок, биржа наёмников.' },
+      { id: 's21', name: 'Золотой Шлюз',   x: -10,  y: 10,  z: -145, factionId: 'fac_syn', icon: 'beacon',   note: 'Таможенный пост на пересечении трёх магистралей.' },
+      { id: 's22', name: 'Мидас',          x: 125,  y: 16,  z: -155, factionId: 'fac_syn', icon: 'normal',   note: 'Добыча редких изотопов и гелия-3.' },
+      { id: 's23', name: 'Тартар',         x: 165,  y: -26, z: -230, factionId: 'fac_syn', icon: 'fortress', note: 'Скрытая база корсаров и док ремонта.' },
+      { id: 's24', name: 'Оазис-7',        x: 25,   y: 20,  z: -255, factionId: 'fac_syn', icon: 'normal',   note: 'Вольный порт на самой кромке Внешнего Предела.' },
+      { id: 's25', name: 'Кайман',         x: 95,   y: -8,  z: -90,  factionId: 'fac_syn', icon: 'normal',   note: 'Контрабандистский перевалочный пункт.' },
+
+      { id: 's26', name: 'Сингулярность-0',x: 5,    y: 0,   z: 10,   factionId: null,      icon: 'anomaly',  note: 'Гравитационная воронка Ядра. Нестабильные гиперкоридоры; навигация опасна.' },
+      { id: 's27', name: 'Древний Монолит',x: 55,   y: 34,  z: 55,   factionId: null,      icon: 'anomaly',  note: 'Неизученный артефакт Предтеч на орбите белого карлика.' },
+      { id: 's28', name: 'Свободный Предел',x: -45, y: -20, z: 35,   factionId: null,      icon: 'beacon',   note: 'Нейтральная дипломатическая станция для переговоров.' },
+      { id: 's29', name: 'Разлом Сциллы',  x: 40,   y: -30, z: -45,  factionId: null,      icon: 'anomaly',  note: 'Магнитная буря. Корабли без экранирования теряют ход.' },
+      { id: 's30', name: 'Кассандра',      x: -230, y: 14,  z: 115,  factionId: null,      icon: 'normal',   note: 'Спорная колония в буферной зоне между Протекторатом и Конкордатом.' },
+      { id: 's31', name: 'Мёртвая Звезда', x: 255,  y: -25, z: -125, factionId: null,      icon: 'anomaly',  note: 'Разрушенная система с обломками древнего флота.' },
+      { id: 's32', name: 'Перекрёсток',    x: -75,  y: 4,   z: -210, factionId: null,      icon: 'normal',   note: 'Независимый ремонтный док для торговых караванов.' }
+    ];
+
+    const hyperlines = [
+      { id: 'h1',  a: 's1',  b: 's2',  type: 'trade' },
+      { id: 'h2',  a: 's1',  b: 's3',  type: 'standard' },
+      { id: 'h3',  a: 's1',  b: 's6',  type: 'standard' },
+      { id: 'h4',  a: 's1',  b: 's7',  type: 'trade' },
+      { id: 'h5',  a: 's3',  b: 's4',  type: 'standard' },
+      { id: 'h6',  a: 's4',  b: 's5',  type: 'standard' },
+      { id: 'h7',  a: 's2',  b: 's5',  type: 'standard' },
+      { id: 'h8',  a: 's7',  b: 's30', type: 'standard' },
+      { id: 'h9',  a: 's8',  b: 's9',  type: 'trade' },
+      { id: 'h10', a: 's8',  b: 's10', type: 'trade' },
+      { id: 'h11', a: 's8',  b: 's11', type: 'standard' },
+      { id: 'h12', a: 's8',  b: 's12', type: 'standard' },
+      { id: 'h13', a: 's12', b: 's13', type: 'standard' },
+      { id: 'h14', a: 's10', b: 's13', type: 'standard' },
+      { id: 'h15', a: 's9',  b: 's30', type: 'standard' },
+      { id: 'h16', a: 's14', b: 's15', type: 'trade' },
+      { id: 'h17', a: 's14', b: 's16', type: 'standard' },
+      { id: 'h18', a: 's14', b: 's18', type: 'standard' },
+      { id: 'h19', a: 's14', b: 's19', type: 'standard' },
+      { id: 'h20', a: 's16', b: 's17', type: 'standard' },
+      { id: 'h21', a: 's13', b: 's17', type: 'unstable' },
+      { id: 'h22', a: 's20', b: 's21', type: 'trade' },
+      { id: 'h23', a: 's20', b: 's22', type: 'trade' },
+      { id: 'h24', a: 's20', b: 's24', type: 'standard' },
+      { id: 'h25', a: 's22', b: 's23', type: 'standard' },
+      { id: 'h26', a: 's22', b: 's25', type: 'standard' },
+      { id: 'h27', a: 's21', b: 's5',  type: 'trade' },
+      { id: 'h28', a: 's21', b: 's32', type: 'standard' },
+      { id: 'h29', a: 's3',  b: 's32', type: 'unstable' },
+      { id: 'h30', a: 's2',  b: 's28', type: 'trade' },
+      { id: 'h31', a: 's10', b: 's28', type: 'trade' },
+      { id: 'h32', a: 's28', b: 's26', type: 'unstable' },
+      { id: 'h33', a: 's26', b: 's27', type: 'unstable' },
+      { id: 'h34', a: 's26', b: 's29', type: 'unstable' },
+      { id: 'h35', a: 's15', b: 's27', type: 'standard' },
+      { id: 'h36', a: 's15', b: 's29', type: 'unstable' },
+      { id: 'h37', a: 's25', b: 's29', type: 'standard' },
+      { id: 'h38', a: 's19', b: 's25', type: 'unstable' },
+      { id: 'h39', a: 's19', b: 's31', type: 'unstable' },
+      { id: 'h40', a: 's23', b: 's31', type: 'unstable' }
+    ];
+
+    const sectors = [
+      { id: 'sec1', name: 'БАСТИОН ТЕРРЫ',    x: -175, z: -75,  scale: 1.0 },
+      { id: 'sec2', name: 'СЕВЕРНЫЙ КОНТУР',  x: -25,  z: 185,  scale: 1.0 },
+      { id: 'sec3', name: 'АРЕСОВА МАРКА',    x: 195,  z: 75,   scale: 1.0 },
+      { id: 'sec4', name: 'ЗОЛОТОЙ ТРАКТ',    x: 65,   z: -180, scale: 1.0 },
+      { id: 'sec5', name: 'ТУМАННОСТЬ ЯДРА',  x: 10,   z: 10,   scale: 1.15 }
+    ];
+
+    return {
+      meta: {
+        title: 'СЕКТОР ОРИОН-ПРАЙМ // ТВД',
+        turn: 'ХОД 014 // 2284.07',
+        theme: 'green',
+        crt: true,
+        borderStyle: 'fill_stroke',
+        layers: {
+          grid: true,
+          dropLines: true,
+          hyperlines: true,
+          borders: true,
+          systemNames: true,
+          sectorNames: true,
+          legend: true
+        }
+      },
+      factions,
+      systems,
+      hyperlines,
+      sectors
+    };
+  }
+
+  let state = (hasEmbedded || pMatch || mMatch || viewMatch || srcUrl) ? {
+    meta: { title: '', turn: '', theme: 'green', crt: true, borderStyle: 'fill_stroke', layers: { grid: true, dropLines: true, hyperlines: true, borders: true, systemNames: true, sectorNames: true, legend: true } },
+    factions: [], systems: [], hyperlines: [], sectors: []
+  } : createDemoState();
+
+  let mode = 'select';
+  let selected = null;
+  let hovered = null;
+  let connectFromId = null;
+
+  let rulerStart = null;
+  let rulerEnd = null;
+
+  const DEFAULT_CAM = { targetX: 0, targetZ: 0, yaw: -0.52, pitch: 0.62, zoom: 1.05 };
+  const cam = {
+    targetX: DEFAULT_CAM.targetX,
+    targetZ: DEFAULT_CAM.targetZ,
+    yaw: DEFAULT_CAM.yaw,
+    pitch: DEFAULT_CAM.pitch,
+    zoom: DEFAULT_CAM.zoom,
+    targetZoom: DEFAULT_CAM.zoom,
+    persp: 1700
+  };
+  let camAnim = null;
+
+  let mouse = { x: 0, y: 0, worldX: 0, worldZ: 0, inside: false };
+  let drag = null;
+  let touchState = null;
+
+  let bordersDirty = true;
+  let cachedBorders = [];
+  let editorHooks = null;
+
+  function markBordersDirty() {
+    bordersDirty = true;
+  }
+
+  function normalizeLoadedState(loadedState) {
+    loadedState.meta = Object.assign({
+      title: 'ГАЛАКТИЧЕСКАЯ КАРТА',
+      turn: 'ХОД 001',
+      theme: 'green',
+      crt: true,
+      borderStyle: 'fill_stroke',
+      layers: {
+        grid: true, dropLines: true, hyperlines: true,
+        borders: true, systemNames: true, sectorNames: true, legend: true
+      }
+    }, loadedState.meta || {});
+    loadedState.factions = loadedState.factions || [];
+    loadedState.systems = loadedState.systems || [];
+    loadedState.hyperlines = loadedState.hyperlines || [];
+    loadedState.sectors = loadedState.sectors || [];
+    return loadedState;
+  }
+
+  /* ============================================================================
+   * 3. 3D PROJECTION & RAYCASTING ONTO XZ PLANE
+   * ========================================================================== */
+  function projectPoint(wx, wy, wz, c, width, height) {
+    const dx = wx - c.targetX;
+    const dy = wy;
+    const dz = wz - c.targetZ;
+
+    const cy = Math.cos(c.yaw);
+    const sy = Math.sin(c.yaw);
+    const rx = dx * cy - dz * sy;
+    const rz = dx * sy + dz * cy;
+
+    const cp = Math.cos(c.pitch);
+    const sp = Math.sin(c.pitch);
+
+    const camUp = dy * cp + rz * sp;
+    const camDepth = -dy * sp + rz * cp;
+
+    const denom = Math.max(220, c.persp + camDepth);
+    const factor = c.persp / denom;
+    const scale = factor * c.zoom;
+
+    return {
+      x: width * 0.5 + rx * scale,
+      y: height * 0.5 - camUp * scale,
+      depth: camDepth,
+      scale
+    };
+  }
+
+  function unprojectPlane(sx, sy, yConst, c, width, height) {
+    const nx = (sx - width * 0.5) / c.zoom;
+    const ny = -(sy - height * 0.5) / c.zoom;
+
+    const cp = Math.cos(c.pitch);
+    const sp = Math.sin(c.pitch);
+    const p = c.persp;
+
+    let denom = sp * p - ny * cp;
+    if (Math.abs(denom) < 40) {
+      denom = denom >= 0 ? 40 : -40;
+    }
+
+    const rz = (ny * (p - yConst * sp) - yConst * cp * p) / denom;
+    const depth = -yConst * sp + rz * cp;
+    const factor = p / Math.max(220, p + depth);
+    const rx = nx / factor;
+
+    const cy = Math.cos(c.yaw);
+    const syaw = Math.sin(c.yaw);
+    const dx = rx * cy + rz * syaw;
+    const dz = -rx * syaw + rz * cy;
+
+    return {
+      x: clamp(c.targetX + dx, -2500, 2500),
+      z: clamp(c.targetZ + dz, -2500, 2500)
+    };
+  }
+
+  /* ============================================================================
+   * 4. TERRITORY BORDERS (SMOOTH VORONOI / METABALL + MARCHING SQUARES)
+   * ========================================================================== */
+  function chaikinSmoothLoop(pts) {
+    if (pts.length < 3) return pts;
+    const out = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      out.push({ x: 0.75 * a.x + 0.25 * b.x, z: 0.75 * a.z + 0.25 * b.z });
+      out.push({ x: 0.25 * a.x + 0.75 * b.x, z: 0.25 * a.z + 0.75 * b.z });
+    }
+    return out;
+  }
+
+  function extractMarchingSquaresLoops(field, cols, rows, minX, minZ, cellW, cellH) {
+    const segs = [];
+    const interp = (x0, z0, v0, x1, z1, v1) => {
+      const dv = v0 - v1;
+      const t = Math.abs(dv) < 1e-9 ? 0.5 : v0 / dv;
+      return { x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t };
+    };
+
+    for (let j = 0; j < rows - 1; j++) {
+      const z0 = minZ + j * cellH;
+      const z1 = z0 + cellH;
+      const row0 = j * cols;
+      const row1 = (j + 1) * cols;
+
+      for (let i = 0; i < cols - 1; i++) {
+        const vTL = field[row0 + i];
+        const vTR = field[row0 + i + 1];
+        const vBR = field[row1 + i + 1];
+        const vBL = field[row1 + i];
+
+        const mask =
+          (vTL >= 0 ? 8 : 0) |
+          (vTR >= 0 ? 4 : 0) |
+          (vBR >= 0 ? 2 : 0) |
+          (vBL >= 0 ? 1 : 0);
+
+        if (mask === 0 || mask === 15) continue;
+
+        const x0 = minX + i * cellW;
+        const x1 = x0 + cellW;
+
+        const top    = () => interp(x0, z0, vTL, x1, z0, vTR);
+        const right  = () => interp(x1, z0, vTR, x1, z1, vBR);
+        const bottom = () => interp(x1, z1, vBR, x0, z1, vBL);
+        const left   = () => interp(x0, z1, vBL, x0, z0, vTL);
+        const c = (vTL + vTR + vBR + vBL) * 0.25;
+
+        switch (mask) {
+          case 1:  segs.push([bottom(), left()]); break;
+          case 2:  segs.push([right(), bottom()]); break;
+          case 3:  segs.push([right(), left()]); break;
+          case 4:  segs.push([top(), right()]); break;
+          case 5:
+            if (c >= 0) { segs.push([top(), left()]); segs.push([bottom(), right()]); }
+            else        { segs.push([top(), right()]); segs.push([bottom(), left()]); }
+            break;
+          case 6:  segs.push([top(), bottom()]); break;
+          case 7:  segs.push([top(), left()]); break;
+          case 8:  segs.push([left(), top()]); break;
+          case 9:  segs.push([bottom(), top()]); break;
+          case 10:
+            if (c >= 0) { segs.push([left(), bottom()]); segs.push([right(), top()]); }
+            else        { segs.push([left(), top()]); segs.push([right(), bottom()]); }
+            break;
+          case 11: segs.push([right(), top()]); break;
+          case 12: segs.push([left(), right()]); break;
+          case 13: segs.push([bottom(), right()]); break;
+          case 14: segs.push([left(), bottom()]); break;
+        }
+      }
+    }
+
+    if (segs.length === 0) return [];
+
+    const key = p => `${Math.round(p.x * 100)},${Math.round(p.z * 100)}`;
+    const outMap = new Map();
+    for (let idx = 0; idx < segs.length; idx++) {
+      const k = key(segs[idx][0]);
+      if (!outMap.has(k)) outMap.set(k, []);
+      outMap.get(k).push(idx);
+    }
+
+    const used = new Uint8Array(segs.length);
+    const loops = [];
+
+    for (let startIdx = 0; startIdx < segs.length; startIdx++) {
+      if (used[startIdx]) continue;
+      const loop = [];
+      let currIdx = startIdx;
+
+      while (currIdx !== -1 && !used[currIdx]) {
+        used[currIdx] = 1;
+        const seg = segs[currIdx];
+        loop.push(seg[0]);
+        const endK = key(seg[1]);
+        const candidates = outMap.get(endK);
+        let nextIdx = -1;
+        if (candidates) {
+          for (let c = 0; c < candidates.length; c++) {
+            if (!used[candidates[c]]) {
+              nextIdx = candidates[c];
+              break;
+            }
+          }
+        }
+        currIdx = nextIdx;
+      }
+
+      if (loop.length >= 6) {
+        const smoothed = chaikinSmoothLoop(loop);
+        let area = 0;
+        for (let k = 0; k < smoothed.length; k++) {
+          const p0 = smoothed[k];
+          const p1 = smoothed[(k + 1) % smoothed.length];
+          area += p0.x * p1.z - p1.x * p0.z;
+        }
+        if (Math.abs(area) * 0.5 > 60) {
+          loops.push(smoothed);
+        }
+      }
+    }
+
+    return loops;
+  }
+
+  function rebuildBordersCache() {
+    bordersDirty = false;
+    cachedBorders = [];
+
+    if (state.systems.length === 0 || state.factions.length === 0) return;
+
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const s of state.systems) {
+      if (s.x < minX) minX = s.x;
+      if (s.x > maxX) maxX = s.x;
+      if (s.z < minZ) minZ = s.z;
+      if (s.z > maxZ) maxZ = s.z;
+    }
+
+    const pad = 160;
+    minX -= pad; maxX += pad;
+    minZ -= pad; maxZ += pad;
+
+    const cols = 92;
+    const rows = 92;
+    const cellW = (maxX - minX) / (cols - 1);
+    const cellH = (maxZ - minZ) / (rows - 1);
+
+    const sigma = 68;
+    const invTwoSigmaSq = 1 / (2 * sigma * sigma);
+    const cutoffSq = (sigma * 2.8) * (sigma * 2.8);
+
+    const facIndex = new Map();
+    state.factions.forEach((f, idx) => facIndex.set(f.id, idx));
+    const numF = state.factions.length;
+
+    const nPts = cols * rows;
+    const scores = new Float32Array(nPts * numF);
+    const neutralScores = new Float32Array(nPts);
+
+    for (const sys of state.systems) {
+      const fIdx = sys.factionId ? facIndex.get(sys.factionId) : -1;
+      const sx = sys.x;
+      const sz = sys.z;
+      const weight = sys.icon === 'capital' ? 1.25 : 1.0;
+
+      const iMin = Math.max(0, Math.floor((sx - sigma * 2.8 - minX) / cellW));
+      const iMax = Math.min(cols - 1, Math.ceil((sx + sigma * 2.8 - minX) / cellW));
+      const jMin = Math.max(0, Math.floor((sz - sigma * 2.8 - minZ) / cellH));
+      const jMax = Math.min(rows - 1, Math.ceil((sz + sigma * 2.8 - minZ) / cellH));
+
+      for (let j = jMin; j <= jMax; j++) {
+        const dz = (minZ + j * cellH) - sz;
+        const dzSq = dz * dz;
+        const rowOffset = j * cols;
+        for (let i = iMin; i <= iMax; i++) {
+          const dx = (minX + i * cellW) - sx;
+          const dSq = dx * dx + dzSq;
+          if (dSq > cutoffSq) continue;
+          const inf = weight * Math.exp(-dSq * invTwoSigmaSq);
+          const pIdx = rowOffset + i;
+          if (fIdx !== undefined && fIdx >= 0) {
+            scores[pIdx * numF + fIdx] += inf;
+          } else {
+            neutralScores[pIdx] += inf * 0.65;
+          }
+        }
+      }
+    }
+
+    const minThreshold = 0.16;
+    const borderGap = 0.045;
+    const field = new Float32Array(nPts);
+
+    for (let fIdx = 0; fIdx < numF; fIdx++) {
+      const fac = state.factions[fIdx];
+      let hasPositive = false;
+
+      for (let p = 0; p < nPts; p++) {
+        const base = p * numF;
+        const own = scores[base + fIdx];
+        let maxOther = neutralScores[p];
+        for (let k = 0; k < numF; k++) {
+          if (k !== fIdx && scores[base + k] > maxOther) {
+            maxOther = scores[base + k];
+          }
+        }
+        const val = own - Math.max(minThreshold, maxOther + borderGap);
+        field[p] = val;
+        if (val >= 0) hasPositive = true;
+      }
+
+      if (!hasPositive) continue;
+      const loops = extractMarchingSquaresLoops(field, cols, rows, minX, minZ, cellW, cellH);
+      if (loops.length > 0) {
+        cachedBorders.push({ factionId: fac.id, color: fac.color, loops });
+      }
+    }
+  }
+
+  /* ============================================================================
+   * 5. RENDERER (SHARED FOR VIEWPORT & HIGH-RES OFFSCREEN PNG EXPORT)
+   * ========================================================================== */
+  function getFaction(id) {
+    if (!id) return null;
+    return state.factions.find(f => f.id === id) || null;
+  }
+
+  function getSystem(id) {
+    return state.systems.find(s => s.id === id) || null;
+  }
+
+  function drawSystemIcon(ctx, x, y, type, radius, color, isSelected, isHovered) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(1.2, radius * 0.24);
+
+    if (type === 'capital') {
+      const r = radius * 1.38;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y - r * 1.35);
+      ctx.lineTo(x + r * 0.42, y - r * 0.42);
+      ctx.lineTo(x + r * 1.35, y);
+      ctx.lineTo(x + r * 0.42, y + r * 0.42);
+      ctx.lineTo(x, y + r * 1.35);
+      ctx.lineTo(x - r * 0.42, y + r * 0.42);
+      ctx.lineTo(x - r * 1.35, y);
+      ctx.lineTo(x - r * 0.42, y - r * 0.42);
+      ctx.closePath();
+      ctx.fill();
+    } else if (type === 'fortress') {
+      const r = radius * 1.25;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const px = x + Math.cos(a) * r;
+        const py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'anomaly') {
+      const r = radius * 1.25;
+      ctx.save();
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - r, y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.45, y - r * 0.45);
+      ctx.lineTo(x + r * 0.45, y + r * 0.45);
+      ctx.moveTo(x + r * 0.45, y - r * 0.45);
+      ctx.lineTo(x - r * 0.45, y + r * 0.45);
+      ctx.stroke();
+    } else if (type === 'beacon') {
+      const r = radius * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r * 0.88, y + r * 0.72);
+      ctx.lineTo(x - r * 0.88, y + r * 0.72);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y + r * 0.16, radius * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.92, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (isHovered && !isSelected) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 2.1, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (isSelected) {
+      const br = radius * 2.35;
+      const tick = radius * 0.75;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x - br, y - br + tick); ctx.lineTo(x - br, y - br); ctx.lineTo(x - br + tick, y - br);
+      ctx.moveTo(x + br - tick, y - br); ctx.lineTo(x + br, y - br); ctx.lineTo(x + br, y - br + tick);
+      ctx.moveTo(x + br, y + br - tick); ctx.lineTo(x + br, y + br); ctx.lineTo(x + br - tick, y + br);
+      ctx.moveTo(x - br + tick, y + br); ctx.lineTo(x - br, y + br); ctx.lineTo(x - br, y + br - tick);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderScene(ctx, width, height, camera, options = {}) {
+    const isExport = !!options.isExport;
+    const uiScale = options.uiScale || 1;
+    const theme = THEMES[state.meta.theme] || THEMES.green;
+    const [ar, ag, ab] = theme.rgb;
+    const layers = state.meta.layers;
+
+    if (bordersDirty) rebuildBordersCache();
+
+    ctx.save();
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const grad = ctx.createRadialGradient(width * 0.5, height * 0.5, 10, width * 0.5, height * 0.5, Math.max(width, height) * 0.65);
+    grad.addColorStop(0, `rgba(${ar},${ag},${ab},0.045)`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Polar Grid
+    if (layers.grid) {
+      ctx.save();
+      const radii = [100, 200, 300, 400, 500];
+      const segs = 96;
+      const fontStack = getComputedStyle(document.body).fontFamily;
+      for (const r of radii) {
+        ctx.strokeStyle = r % 200 === 0
+          ? `rgba(${ar},${ag},${ab},0.18)`
+          : `rgba(${ar},${ag},${ab},0.10)`;
+        ctx.lineWidth = (r % 200 === 0 ? 1.0 : 0.75) * uiScale;
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const p = projectPoint(Math.cos(a) * r, 0, Math.sin(a) * r, camera, width, height);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+
+        const lp = projectPoint(r * 0.707, 0, -r * 0.707, camera, width, height);
+        ctx.fillStyle = `rgba(${ar},${ag},${ab},0.42)`;
+        ctx.font = `${Math.round(9.5 * uiScale)}px ${fontStack}`;
+        ctx.fillText(`${r} LY`, lp.x + 4 * uiScale, lp.y - 2 * uiScale);
+      }
+
+      const maxR = 520;
+      for (let deg = 0; deg < 360; deg += 30) {
+        const rad = (deg * Math.PI) / 180;
+        const major = deg % 90 === 0;
+        ctx.strokeStyle = major
+          ? `rgba(${ar},${ag},${ab},0.20)`
+          : `rgba(${ar},${ag},${ab},0.08)`;
+        ctx.lineWidth = (major ? 1.0 : 0.7) * uiScale;
+        const p0 = projectPoint(0, 0, 0, camera, width, height);
+        const p1 = projectPoint(Math.cos(rad) * maxR, 0, Math.sin(rad) * maxR, camera, width, height);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Sector Names (Bottom layer)
+    if (layers.sectorNames && state.sectors.length > 0) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontStack = getComputedStyle(document.body).fontFamily;
+      for (const sec of state.sectors) {
+        const p = projectPoint(sec.x, 0, sec.z, camera, width, height);
+        const isSel = !isExport && selected && selected.kind === 'sector' && selected.id === sec.id;
+        const isHov = !isExport && hovered && hovered.kind === 'sector' && hovered.id === sec.id;
+        const fSize = clamp(Math.round(18 * (sec.scale || 1) * Math.pow(p.scale, 0.75) * uiScale), 10 * uiScale, 42 * uiScale);
+        ctx.font = `700 ${fSize}px ${fontStack}`;
+        ctx.fillStyle = isSel
+          ? `rgba(${ar},${ag},${ab},0.48)`
+          : isHov
+            ? `rgba(${ar},${ag},${ab},0.34)`
+            : `rgba(${ar},${ag},${ab},0.16)`;
+        const label = `[ ${sec.name.toUpperCase()} ]`;
+        ctx.fillText(label, p.x, p.y);
+        if (isSel || isHov) {
+          ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.55)`;
+          ctx.lineWidth = 1 * uiScale;
+          const m = ctx.measureText(label);
+          ctx.strokeRect(p.x - m.width / 2 - 6 * uiScale, p.y - fSize * 0.65, m.width + 12 * uiScale, fSize * 1.3);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Faction Borders
+    const bStyle = state.meta.borderStyle;
+    if (layers.borders && bStyle !== 'off') {
+      ctx.save();
+      for (const b of cachedBorders) {
+        for (const loop of b.loops) {
+          ctx.beginPath();
+          for (let i = 0; i < loop.length; i++) {
+            const p = projectPoint(loop[i].x, 0, loop[i].z, camera, width, height);
+            if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          }
+          ctx.closePath();
+
+          if (bStyle === 'fill_stroke') {
+            ctx.fillStyle = hexToRgba(b.color, 0.11);
+            ctx.fill();
+          }
+          ctx.strokeStyle = hexToRgba(b.color, bStyle === 'stroke' ? 0.74 : 0.62);
+          ctx.lineWidth = 1.45 * uiScale;
+          ctx.setLineDash([7 * uiScale, 3 * uiScale]);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Pre-project all systems
+    const sysMap = new Map();
+    const projectedList = [];
+    for (const sys of state.systems) {
+      const p3 = projectPoint(sys.x, sys.y, sys.z, camera, width, height);
+      const pBase = projectPoint(sys.x, 0, sys.z, camera, width, height);
+      const item = { sys, p3, pBase };
+      sysMap.set(sys.id, item);
+      projectedList.push(item);
+    }
+
+    // Hyperlines
+    if (layers.hyperlines) {
+      ctx.save();
+      for (const hl of state.hyperlines) {
+        const sA = sysMap.get(hl.a);
+        const sB = sysMap.get(hl.b);
+        if (!sA || !sB) continue;
+
+        const isSel = !isExport && selected && selected.kind === 'hyperline' && selected.id === hl.id;
+        const isHov = !isExport && hovered && hovered.kind === 'hyperline' && hovered.id === hl.id;
+
+        const facA = getFaction(sA.sys.factionId);
+        const facB = getFaction(sB.sys.factionId);
+        let strokeColor = `rgba(${ar},${ag},${ab},0.46)`;
+        if (facA && facB && facA.id === facB.id) {
+          strokeColor = hexToRgba(facA.color, 0.56);
+        } else if (hl.type === 'unstable') {
+          strokeColor = 'rgba(255, 102, 92, 0.68)';
+        } else if (hl.type === 'trade') {
+          strokeColor = `rgba(${ar},${ag},${ab},0.82)`;
+        }
+
+        if (isSel) strokeColor = '#ffffff';
+        else if (isHov) strokeColor = theme.text;
+
+        if (hl.type === 'trade') {
+          const dx = sB.p3.x - sA.p3.x;
+          const dy = sB.p3.y - sA.p3.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = (-dy / len) * 2.0 * uiScale;
+          const ny = (dx / len) * 2.0 * uiScale;
+
+          ctx.setLineDash([]);
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = (isSel ? 1.8 : 1.15) * uiScale;
+          ctx.beginPath();
+          ctx.moveTo(sA.p3.x + nx, sA.p3.y + ny);
+          ctx.lineTo(sB.p3.x + nx, sB.p3.y + ny);
+          ctx.moveTo(sA.p3.x - nx, sA.p3.y - ny);
+          ctx.lineTo(sB.p3.x - nx, sB.p3.y - ny);
+          ctx.stroke();
+        } else if (hl.type === 'unstable') {
+          ctx.setLineDash([5 * uiScale, 5 * uiScale]);
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = (isSel ? 2.2 : 1.25) * uiScale;
+          ctx.beginPath();
+          ctx.moveTo(sA.p3.x, sA.p3.y);
+          ctx.lineTo(sB.p3.x, sB.p3.y);
+          ctx.stroke();
+        } else {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = (isSel ? 2.2 : 1.15) * uiScale;
+          ctx.beginPath();
+          ctx.moveTo(sA.p3.x, sA.p3.y);
+          ctx.lineTo(sB.p3.x, sB.p3.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Active hyperline preview
+    if (!isExport && mode === 'connect' && connectFromId) {
+      const sA = sysMap.get(connectFromId);
+      if (sA) {
+        ctx.save();
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sA.p3.x, sA.p3.y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Drop-lines
+    if (layers.dropLines) {
+      ctx.save();
+      for (const item of projectedList) {
+        const { sys, p3, pBase } = item;
+        const fac = getFaction(sys.factionId);
+        const col = fac ? hexToRgba(fac.color, 0.45) : `rgba(${ar},${ag},${ab},0.30)`;
+
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 0.9 * uiScale;
+
+        ctx.beginPath();
+        ctx.arc(pBase.x, pBase.y, 1.8 * uiScale, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (Math.hypot(p3.x - pBase.x, p3.y - pBase.y) > 1.5) {
+          ctx.setLineDash([2 * uiScale, 2.5 * uiScale]);
+          ctx.beginPath();
+          ctx.moveTo(pBase.x, pBase.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Star Systems (depth sorted)
+    projectedList.sort((a, b) => b.p3.depth - a.p3.depth);
+
+    for (const item of projectedList) {
+      const { sys, p3 } = item;
+      const fac = getFaction(sys.factionId);
+      const col = fac ? fac.color : `rgba(${ar},${ag},${ab},0.78)`;
+      const isSel = !isExport && selected && selected.kind === 'system' && selected.id === sys.id;
+      const isHov = !isExport && hovered && hovered.kind === 'system' && hovered.id === sys.id;
+      const baseR = clamp(4.6 * Math.pow(p3.scale, 0.35) * uiScale, 2.8 * uiScale, 8.5 * uiScale);
+
+      drawSystemIcon(ctx, p3.x, p3.y, sys.icon, baseR, col, isSel, isHov);
+    }
+
+    // System Names
+    if (layers.systemNames) {
+      ctx.save();
+      const fontStack = getComputedStyle(document.body).fontFamily;
+      const placedBoxes = [];
+
+      const labelOrder = [...projectedList].sort((a, b) => {
+        const score = it => {
+          if (!isExport && selected?.kind === 'system' && selected.id === it.sys.id) return 1000;
+          if (!isExport && hovered?.kind === 'system' && hovered.id === it.sys.id) return 900;
+          if (it.sys.icon === 'capital') return 500;
+          if (it.sys.icon === 'fortress') return 300;
+          return 0;
+        };
+        const ds = score(b) - score(a);
+        return ds !== 0 ? ds : a.p3.depth - b.p3.depth;
+      });
+
+      const fSize = Math.round(10.5 * uiScale);
+      ctx.font = `${fSize}px ${fontStack}`;
+      ctx.textBaseline = 'middle';
+
+      for (const item of labelOrder) {
+        const { sys, p3 } = item;
+        const fac = getFaction(sys.factionId);
+        const isSel = !isExport && selected && selected.kind === 'system' && selected.id === sys.id;
+        const isHov = !isExport && hovered && hovered.kind === 'system' && hovered.id === sys.id;
+
+        const text = sys.name;
+        const tw = ctx.measureText(text).width;
+        const ox = p3.x + 9 * uiScale;
+        const oy = p3.y - 2 * uiScale;
+        const box = { x1: ox - 2, y1: oy - fSize * 0.55, x2: ox + tw + 4, y2: oy + fSize * 0.55 };
+
+        let overlaps = false;
+        if (!isSel && !isHov && sys.icon !== 'capital') {
+          for (const b of placedBoxes) {
+            if (box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1) {
+              overlaps = true;
+              break;
+            }
+          }
+        }
+        if (overlaps) continue;
+        placedBoxes.push(box);
+
+        ctx.fillStyle = isSel ? '#ffffff' : (fac ? hexToRgba(fac.color, 0.94) : theme.text);
+        if (sys.icon === 'capital') {
+          ctx.font = `700 ${Math.round(11.5 * uiScale)}px ${fontStack}`;
+        } else {
+          ctx.font = `${fSize}px ${fontStack}`;
+        }
+        ctx.fillText(text, ox, oy);
+      }
+      ctx.restore();
+    }
+
+    // Ruler Overlay
+    if (!isExport && mode === 'ruler' && rulerStart) {
+      const endPt = rulerEnd || { x: mouse.worldX, y: 0, z: mouse.worldZ, label: null };
+      const pA = projectPoint(rulerStart.x, rulerStart.y, rulerStart.z, camera, width, height);
+      const pB = projectPoint(endPt.x, endPt.y, endPt.z, camera, width, height);
+
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (const pt of [pA, pB]) {
+        ctx.fillStyle = theme.accent;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const dXZ = Math.hypot(endPt.x - rulerStart.x, endPt.z - rulerStart.z);
+      const d3D = Math.hypot(endPt.x - rulerStart.x, endPt.y - rulerStart.y, endPt.z - rulerStart.z);
+      const mx = (pA.x + pB.x) * 0.5;
+      const my = (pA.y + pB.y) * 0.5;
+
+      const label = `XZ: ${dXZ.toFixed(1)} LY  |  3D: ${d3D.toFixed(1)} LY`;
+      ctx.font = `700 11px ${getComputedStyle(document.body).fontFamily}`;
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(5, 8, 6, 0.92)';
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 1;
+      ctx.fillRect(mx - tw / 2 - 8, my - 22, tw + 16, 20);
+      ctx.strokeRect(mx - tw / 2 - 8, my - 22, tw + 16, 20);
+      ctx.fillStyle = theme.accent;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, mx, my - 12);
+      ctx.restore();
+    }
+
+    // Legend on Canvas
+    const showLegend = options.forceLegend !== undefined ? options.forceLegend : layers.legend;
+    if (showLegend && (isExport || width >= 460)) {
+      drawCanvasLegend(ctx, width, height, uiScale, theme, isExport && options.includeFrame);
+    }
+
+    // Export Frame & Header
+    if (isExport && options.includeFrame) {
+      drawExportFrame(ctx, width, height, uiScale, theme, camera, options.displayZoom);
+    }
+
+    // Optional CRT Post-process for Export
+    if (isExport && options.includeCrt) {
+      ctx.save();
+      const step = Math.max(2, Math.round(3 * uiScale));
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.20)';
+      for (let y = 0; y < height; y += step) {
+        ctx.fillRect(0, y, width, Math.max(1, Math.floor(step * 0.45)));
+      }
+      const vig = ctx.createRadialGradient(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.48)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawCanvasLegend(ctx, width, height, uiScale, theme, hasFrame) {
+    const counts = new Map();
+    let neutralCount = 0;
+    for (const s of state.systems) {
+      if (s.factionId) counts.set(s.factionId, (counts.get(s.factionId) || 0) + 1);
+      else neutralCount++;
+    }
+
+    const rows = state.factions.map(f => ({
+      color: f.color,
+      label: `[${f.tag}] ${f.name}`,
+      count: counts.get(f.id) || 0
+    }));
+    rows.push({
+      color: theme.accent,
+      neutral: true,
+      label: '[НЕЙТ] Нейтральные',
+      count: neutralCount
+    });
+
+    const fontStack = getComputedStyle(document.body).fontFamily;
+    const fSize = Math.round(10.5 * uiScale);
+    const lineH = Math.round(17 * uiScale);
+    const pad = Math.round(10 * uiScale);
+    ctx.save();
+    ctx.font = `${fSize}px ${fontStack}`;
+
+    let maxW = ctx.measureText('ЛЕГЕНДА ФРАКЦИЙ').width;
+    for (const r of rows) {
+      const w = ctx.measureText(`${r.label} (${r.count})`).width + 18 * uiScale;
+      if (w > maxW) maxW = w;
+    }
+
+    const boxW = maxW + pad * 2;
+    const boxH = pad * 2 + Math.round(18 * uiScale) + rows.length * lineH;
+    const margin = (hasFrame ? 26 : 14) * uiScale;
+    const bx = width - boxW - margin;
+    const by = height - boxH - margin;
+
+    const [ar, ag, ab] = theme.rgb;
+    ctx.fillStyle = 'rgba(5, 8, 6, 0.84)';
+    ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.42)`;
+    ctx.lineWidth = 1 * uiScale;
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeRect(bx, by, boxW, boxH);
+
+    ctx.fillStyle = theme.accent;
+    ctx.font = `700 ${Math.round(10 * uiScale)}px ${fontStack}`;
+    ctx.textBaseline = 'top';
+    ctx.fillText('ЛЕГЕНДА ФРАКЦИЙ', bx + pad, by + pad);
+
+    let cy = by + pad + Math.round(18 * uiScale);
+    ctx.font = `${fSize}px ${fontStack}`;
+    for (const r of rows) {
+      const sw = 8 * uiScale;
+      if (r.neutral) {
+        ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.75)`;
+        ctx.strokeRect(bx + pad, cy + 2 * uiScale, sw, sw);
+      } else {
+        ctx.fillStyle = r.color;
+        ctx.fillRect(bx + pad, cy + 2 * uiScale, sw, sw);
+      }
+      ctx.fillStyle = theme.text;
+      ctx.fillText(`${r.label} (${r.count})`, bx + pad + sw + 7 * uiScale, cy);
+      cy += lineH;
+    }
+    ctx.restore();
+  }
+
+  function drawExportFrame(ctx, width, height, uiScale, theme, camera, displayZoom) {
+    const [ar, ag, ab] = theme.rgb;
+    const m = Math.round(16 * uiScale);
+    const fontStack = getComputedStyle(document.body).fontFamily;
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.55)`;
+    ctx.lineWidth = 1.5 * uiScale;
+    ctx.strokeRect(m, m, width - m * 2, height - m * 2);
+
+    const cLen = 18 * uiScale;
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2.5 * uiScale;
+    ctx.beginPath();
+    ctx.moveTo(m, m + cLen); ctx.lineTo(m, m); ctx.lineTo(m + cLen, m);
+    ctx.moveTo(width - m - cLen, m); ctx.lineTo(width - m, m); ctx.lineTo(width - m, m + cLen);
+    ctx.moveTo(width - m, height - m - cLen); ctx.lineTo(width - m, height - m); ctx.lineTo(width - m - cLen, height - m);
+    ctx.moveTo(m + cLen, height - m); ctx.lineTo(m, height - m); ctx.lineTo(m, height - m - cLen);
+    ctx.stroke();
+
+    const hPad = Math.round(12 * uiScale);
+    const titleStr = state.meta.title || 'ГАЛАКТИЧЕСКАЯ КАРТА';
+    const turnStr = state.meta.turn || '';
+    const zVal = displayZoom ?? camera.zoom;
+    const teleStr = `YAW ${(camera.yaw * 180 / Math.PI).toFixed(0)}° // PITCH ${(camera.pitch * 180 / Math.PI).toFixed(0)}° // ZOOM ${zVal.toFixed(2)}x`;
+
+    ctx.font = `700 ${Math.round(16 * uiScale)}px ${fontStack}`;
+    const w1 = ctx.measureText(titleStr).width;
+    ctx.font = `${Math.round(11 * uiScale)}px ${fontStack}`;
+    const w2 = ctx.measureText(`${turnStr}  |  ${teleStr}`).width;
+    const boxW = Math.max(w1, w2) + hPad * 2;
+    const boxH = Math.round(46 * uiScale);
+    const bx = m + Math.round(10 * uiScale);
+    const by = m + Math.round(10 * uiScale);
+
+    ctx.fillStyle = 'rgba(5, 8, 6, 0.86)';
+    ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.48)`;
+    ctx.lineWidth = 1 * uiScale;
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeRect(bx, by, boxW, boxH);
+
+    ctx.fillStyle = theme.accent;
+    ctx.font = `700 ${Math.round(15 * uiScale)}px ${fontStack}`;
+    ctx.textBaseline = 'top';
+    ctx.fillText(titleStr, bx + hPad, by + Math.round(8 * uiScale));
+
+    ctx.fillStyle = theme.text;
+    ctx.globalAlpha = 0.72;
+    ctx.font = `${Math.round(10.5 * uiScale)}px ${fontStack}`;
+    ctx.fillText(`${turnStr}  |  ${teleStr}`, bx + hPad, by + Math.round(28 * uiScale));
+    ctx.restore();
+  }
+
+  /* ============================================================================
+   * 6. HIT TESTING & INTERACTIVE VIEWPORT LOOP
+   * ========================================================================== */
+  const canvas = document.getElementById('galaxy-canvas');
+  const ctx = canvas.getContext('2d');
+  let viewW = 800;
+  let viewH = 600;
+  let dpr = window.devicePixelRatio || 1;
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('viewport-wrap');
+    dpr = window.devicePixelRatio || 1;
+    viewW = Math.max(100, wrap.clientWidth);
+    viewH = Math.max(100, wrap.clientHeight);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+  }
+
+  function hitTest(sx, sy, hitScale = 1) {
+    let bestSys = null;
+    let bestSysDist = 14 * hitScale;
+    for (const sys of state.systems) {
+      const p = projectPoint(sys.x, sys.y, sys.z, cam, viewW, viewH);
+      const d = Math.hypot(sx - p.x, sy - p.y);
+      if (d <= bestSysDist) {
+        bestSysDist = d;
+        bestSys = sys;
+      }
+    }
+    if (bestSys) return { kind: 'system', id: bestSys.id, entity: bestSys };
+
+    if (state.meta.layers.hyperlines) {
+      let bestLine = null;
+      let bestLineDist = 8 * hitScale;
+      for (const hl of state.hyperlines) {
+        const sA = getSystem(hl.a);
+        const sB = getSystem(hl.b);
+        if (!sA || !sB) continue;
+        const pA = projectPoint(sA.x, sA.y, sA.z, cam, viewW, viewH);
+        const pB = projectPoint(sB.x, sB.y, sB.z, cam, viewW, viewH);
+        const d = distPointToSegment(sx, sy, pA.x, pA.y, pB.x, pB.y);
+        if (d <= bestLineDist) {
+          bestLineDist = d;
+          bestLine = hl;
+        }
+      }
+      if (bestLine) return { kind: 'hyperline', id: bestLine.id, entity: bestLine };
+    }
+
+    if (state.meta.layers.sectorNames) {
+      let bestSec = null;
+      let bestSecDist = 44;
+      for (const sec of state.sectors) {
+        const p = projectPoint(sec.x, 0, sec.z, cam, viewW, viewH);
+        const d = Math.hypot(sx - p.x, sy - p.y);
+        if (d <= bestSecDist) {
+          bestSecDist = d;
+          bestSec = sec;
+        }
+      }
+      if (bestSec) return { kind: 'sector', id: bestSec.id, entity: bestSec };
+    }
+
+    return null;
+  }
+
+  function updateTooltip() {
+    const tt = document.getElementById('map-tooltip');
+    if (!mouse.inside || drag || touchState || !hovered || hovered.kind !== 'system') {
+      tt.style.display = 'none';
+      return;
+    }
+
+    const sys = getSystem(hovered.id);
+    if (!sys) { tt.style.display = 'none'; return; }
+
+    const fac = getFaction(sys.factionId);
+    const typeObj = ICON_TYPES.find(t => t.id === sys.icon);
+    document.getElementById('tt-name').textContent = sys.name;
+    const tagEl = document.getElementById('tt-tag');
+    tagEl.textContent = fac ? `[${fac.tag}]` : 'НЕЙТР';
+    tagEl.style.color = fac ? fac.color : 'var(--accent)';
+    document.getElementById('tt-meta').textContent =
+      `${typeObj ? typeObj.label : sys.icon} • X:${sys.x.toFixed(0)} Y:${sys.y.toFixed(0)} Z:${sys.z.toFixed(0)}`;
+
+    const noteEl = document.getElementById('tt-note');
+    if (sys.note && sys.note.trim()) {
+      noteEl.textContent = sys.note;
+      noteEl.style.display = 'block';
+    } else {
+      noteEl.style.display = 'none';
+    }
+
+    tt.style.display = 'block';
+    const rect = tt.getBoundingClientRect();
+    let tx = mouse.x + 16;
+    let ty = mouse.y + 16;
+    if (tx + rect.width > viewW - 10) tx = mouse.x - rect.width - 14;
+    if (ty + rect.height > viewH - 10) ty = mouse.y - rect.height - 14;
+    tt.style.left = Math.max(8, tx) + 'px';
+    tt.style.top = Math.max(8, ty) + 'px';
+  }
+
+  function animateCamera(target, duration = 320) {
+    camAnim = {
+      start: performance.now(),
+      duration,
+      from: { targetX: cam.targetX, targetZ: cam.targetZ, yaw: cam.yaw, pitch: cam.pitch, zoom: cam.zoom },
+      to: target
+    };
+  }
+
+  function frameLoop(now) {
+    if (camAnim) {
+      const t = clamp((now - camAnim.start) / camAnim.duration, 0, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      cam.targetX = camAnim.from.targetX + (camAnim.to.targetX - camAnim.from.targetX) * ease;
+      cam.targetZ = camAnim.from.targetZ + (camAnim.to.targetZ - camAnim.from.targetZ) * ease;
+      cam.yaw     = camAnim.from.yaw     + (camAnim.to.yaw     - camAnim.from.yaw)     * ease;
+      cam.pitch   = camAnim.from.pitch   + (camAnim.to.pitch   - camAnim.from.pitch)   * ease;
+      cam.zoom    = camAnim.from.zoom    + (camAnim.to.zoom    - camAnim.from.zoom)    * ease;
+      cam.targetZoom = cam.zoom;
+      if (t >= 1) camAnim = null;
+    } else if (!touchState) {
+      const dz = cam.targetZoom - cam.zoom;
+      if (Math.abs(dz) > 0.0005) {
+        cam.zoom += dz * 0.22;
+      } else {
+        cam.zoom = cam.targetZoom;
+      }
+    }
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderScene(ctx, viewW, viewH, cam, { isExport: false, uiScale: 1 });
+    ctx.restore();
+
+    requestAnimationFrame(frameLoop);
+  }
+
+  /* ============================================================================
+   * 7. READ-ONLY UI, POINTER & TOUCH GESTURES, PNG EXPORT
+   * ========================================================================== */
+  function renderReadOnlyInfo() {
+    const titleEl = document.getElementById('ro-info-title');
+    const box = document.getElementById('ro-info-content');
+    if (!titleEl || !box) return;
+
+    if (mode === 'ruler' && rulerStart) {
+      titleEl.textContent = 'Линейка (дистанция)';
+      let html = '';
+      if (rulerEnd) {
+        const dXZ = Math.hypot(rulerEnd.x - rulerStart.x, rulerEnd.z - rulerStart.z);
+        const d3D = Math.hypot(rulerEnd.x - rulerStart.x, rulerEnd.y - rulerStart.y, rulerEnd.z - rulerStart.z);
+        html = `<div>Замер: <strong style="color:var(--accent)">${dXZ.toFixed(1)} LY</strong> (XZ) / <strong style="color:var(--accent)">${d3D.toFixed(1)} LY</strong> (3D)</div>`;
+      } else {
+        html = `<div class="muted">Точка А задана (${escHtml(rulerStart.label || `${rulerStart.x.toFixed(0)}, ${rulerStart.z.toFixed(0)}`)}). Кликните точку Б.</div>`;
+      }
+      box.innerHTML = html + `<button class="btn btn-sm" id="btn-ro-clear-ruler" style="margin-top:6px;">Сбросить замер</button>`;
+      document.getElementById('btn-ro-clear-ruler').addEventListener('click', () => {
+        rulerStart = null;
+        rulerEnd = null;
+        renderReadOnlyInfo();
+      });
+      return;
+    }
+
+    if (!selected) {
+      titleEl.textContent = 'Данные объекта';
+      box.innerHTML = `<div class="muted">Кликните или наведите на звёздную систему для просмотра принадлежности и заметки.</div>`;
+      return;
+    }
+
+    if (selected.kind === 'system') {
+      const sys = getSystem(selected.id);
+      if (!sys) { selected = null; renderReadOnlyInfo(); return; }
+      const fac = getFaction(sys.factionId);
+      const typeObj = ICON_TYPES.find(t => t.id === sys.icon);
+      titleEl.textContent = 'Звёздная система';
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <strong style="color:var(--accent); font-size:13px;">${escHtml(sys.name)}</strong>
+          <span style="font-size:10px; padding:1px 5px; border:1px solid ${fac ? escHtml(fac.color) : 'var(--border)'}; color:${fac ? escHtml(fac.color) : 'var(--text-muted)'};">
+            ${fac ? `[${escHtml(fac.tag)}] ${escHtml(fac.name)}` : 'НЕЙТРАЛЬНАЯ'}
+          </span>
+        </div>
+        <div class="muted" style="margin-top:4px;">Тип: ${escHtml(typeObj ? typeObj.label : sys.icon)} • X:${sys.x.toFixed(0)} Y:${sys.y.toFixed(0)} Z:${sys.z.toFixed(0)}</div>
+        <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); color:var(--text); white-space:pre-wrap; word-break:break-word;">${
+          sys.note && sys.note.trim() ? escHtml(sys.note) : '<span class="muted">Заметка отсутствует.</span>'
+        }</div>
+      `;
+    } else if (selected.kind === 'hyperline') {
+      const hl = state.hyperlines.find(h => h.id === selected.id);
+      if (!hl) { selected = null; renderReadOnlyInfo(); return; }
+      const sA = getSystem(hl.a);
+      const sB = getSystem(hl.b);
+      const lineObj = LINE_TYPES.find(t => t.id === hl.type);
+      const d = (sA && sB) ? Math.hypot(sA.x - sB.x, sA.y - sB.y, sA.z - sB.z).toFixed(1) : '—';
+      titleEl.textContent = 'Гиперлиния';
+      box.innerHTML = `
+        <div><strong style="color:var(--accent)">${escHtml(sA?.name || '?')} ⇄ ${escHtml(sB?.name || '?')}</strong></div>
+        <div class="muted" style="margin-top:4px;">Тип: ${escHtml(lineObj ? lineObj.label : hl.type)} • Дистанция 3D: ${d} LY</div>
+      `;
+    } else if (selected.kind === 'sector') {
+      const sec = state.sectors.find(s => s.id === selected.id);
+      if (!sec) { selected = null; renderReadOnlyInfo(); return; }
+      titleEl.textContent = 'Сектор';
+      box.innerHTML = `
+        <div><strong style="color:var(--accent)">[ ${escHtml(sec.name)} ]</strong></div>
+        <div class="muted" style="margin-top:4px;">Координаты центра: X:${Math.round(sec.x)} Z:${Math.round(sec.z)}</div>
+      `;
+    }
+  }
+
+  function setTheme(themeName) {
+    if (!THEMES[themeName]) return;
+    state.meta.theme = themeName;
+    document.body.setAttribute('data-theme', themeName);
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === themeName);
+    });
+  }
+
+  function setCrt(enabled) {
+    state.meta.crt = !!enabled;
+    document.body.classList.toggle('no-crt', !state.meta.crt);
+    const btnTop = document.getElementById('btn-crt-top');
+    if (btnTop) btnTop.classList.toggle('active', state.meta.crt);
+    const chk = document.getElementById('chk-crt-layer');
+    if (chk) chk.checked = state.meta.crt;
+  }
+
+  function setMode(newMode) {
+    if (isReadOnly && newMode !== 'select' && newMode !== 'ruler') {
+      newMode = 'select';
+    }
+    mode = newMode;
+    connectFromId = null;
+    if (newMode !== 'ruler') {
+      rulerStart = null;
+      rulerEnd = null;
+    }
+    const modePill = document.getElementById('readout-mode');
+    if (modePill) modePill.textContent = MODE_LABELS[mode] || mode;
+    document.querySelectorAll('#hud-tools [data-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    updateCursorStyle();
+    if (isReadOnly) renderReadOnlyInfo();
+    else if (editorHooks?.onModeChange) editorHooks.onModeChange(mode);
+  }
+
+  function syncLayersUI() {
+    document.querySelectorAll('[data-layer]').forEach(chk => {
+      chk.checked = !!state.meta.layers[chk.dataset.layer];
+    });
+    document.querySelectorAll('#border-style-group [data-bstyle]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.bstyle === state.meta.borderStyle);
+    });
+  }
+
+  function syncCoreUI() {
+    const titleStr = state.meta.title || '';
+    const turnStr = state.meta.turn || '';
+    const roTitle = document.getElementById('ro-map-title');
+    const roTurn = document.getElementById('ro-map-turn');
+    if (roTitle) roTitle.textContent = titleStr;
+    if (roTurn) roTurn.textContent = turnStr ? `// ${turnStr}` : '';
+
+    const inpTitle = document.getElementById('input-map-title');
+    const inpTurn = document.getElementById('input-map-turn');
+    if (inpTitle) inpTitle.value = titleStr;
+    if (inpTurn) inpTurn.value = turnStr;
+
+    setTheme(state.meta.theme || 'green');
+    setCrt(state.meta.crt !== false);
+    syncLayersUI();
+    if (isReadOnly) renderReadOnlyInfo();
+    if (!isReadOnly && editorHooks?.onSyncAll) editorHooks.onSyncAll();
+  }
+
+  function exportHighResPNG() {
+    const resStr = document.getElementById('export-res').value;
+    const [expW, expH] = resStr.split('x').map(n => parseInt(n, 10));
+    const includeCrt = document.getElementById('exp-crt').checked;
+    const includeFrame = document.getElementById('exp-frame').checked;
+    const includeLegend = document.getElementById('exp-legend').checked;
+    const statusEl = document.getElementById('export-status');
+
+    statusEl.textContent = `Рендеринг ${expW}×${expH}...`;
+
+    const off = document.createElement('canvas');
+    off.width = expW;
+    off.height = expH;
+    const octx = off.getContext('2d');
+
+    const scaleRatio = expH / Math.max(1, viewH);
+    const expCam = {
+      targetX: cam.targetX,
+      targetZ: cam.targetZ,
+      yaw: cam.yaw,
+      pitch: cam.pitch,
+      zoom: cam.zoom * scaleRatio,
+      persp: cam.persp
+    };
+
+    renderScene(octx, expW, expH, expCam, {
+      isExport: true,
+      uiScale: scaleRatio,
+      displayZoom: cam.zoom,
+      includeCrt,
+      includeFrame,
+      forceLegend: includeLegend
+    });
+
+    off.toBlob(blob => {
+      if (!blob) {
+        statusEl.textContent = 'Ошибка генерации PNG.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeTitle = (state.meta.title || 'galaxy-map').replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
+      a.href = url;
+      a.download = `${safeTitle}_${expW}x${expH}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusEl.textContent = `Экспортировано: ${expW}×${expH} PNG.`;
+    }, 'image/png');
+  }
+
+  function updateCursorStyle() {
+    canvas.classList.remove('dragging', 'crosshair', 'pointer');
+    if (drag) {
+      canvas.classList.add('dragging');
+    } else if (mode === 'add-system' || mode === 'add-sector' || mode === 'ruler' || mode === 'connect') {
+      canvas.classList.add('crosshair');
+    } else if (hovered) {
+      canvas.classList.add('pointer');
+    }
+  }
+
+  function handleRulerTap(sx, sy, hitScale) {
+    const hit = hitTest(sx, sy, hitScale);
+    if (!rulerStart || rulerEnd) {
+      if (hit && hit.kind === 'system') {
+        rulerStart = { x: hit.entity.x, y: hit.entity.y, z: hit.entity.z, label: hit.entity.name };
+      } else {
+        const p = unprojectPlane(sx, sy, 0, cam, viewW, viewH);
+        rulerStart = { x: p.x, y: 0, z: p.z, label: null };
+      }
+      rulerEnd = null;
+    } else {
+      if (hit && hit.kind === 'system') {
+        rulerEnd = { x: hit.entity.x, y: hit.entity.y, z: hit.entity.z, label: hit.entity.name };
+      } else {
+        const p = unprojectPlane(sx, sy, 0, cam, viewW, viewH);
+        rulerEnd = { x: p.x, y: 0, z: p.z, label: null };
+      }
+    }
+    if (isReadOnly) renderReadOnlyInfo();
+    else if (editorHooks?.onModeChange) editorHooks.onModeChange(mode);
+  }
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* --- MOUSE / PEN POINTER HANDLERS (touch handled exclusively by touch* below) --- */
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    mouse.x = sx;
+    mouse.y = sy;
+    camAnim = null;
+
+    if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) {
+      const grab = unprojectPlane(sx, sy, 0, cam, viewW, viewH);
+      drag = {
+        type: 'pan',
+        prevX: sx,
+        prevY: sy,
+        grabX: grab.x,
+        grabZ: grab.z
+      };
+      canvas.setPointerCapture(e.pointerId);
+      updateCursorStyle();
+      return;
+    }
+
+    if (e.button !== 0) return;
+
+    if (mode === 'ruler') {
+      handleRulerTap(sx, sy, 1);
+      return;
+    }
+
+    const hit = hitTest(sx, sy, 1);
+
+    if (!isReadOnly && editorHooks?.onPointerDown && editorHooks.onPointerDown(sx, sy, hit, e)) {
+      return;
+    }
+
+    if (hit && (hit.kind === 'system' || hit.kind === 'sector' || hit.kind === 'hyperline')) {
+      selected = { kind: hit.kind, id: hit.id };
+      if (isReadOnly) renderReadOnlyInfo();
+      return;
+    }
+
+    drag = {
+      type: 'orbit',
+      prevX: sx,
+      prevY: sy,
+      moved: false
+    };
+    canvas.setPointerCapture(e.pointerId);
+    updateCursorStyle();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (drag || touchState) e.preventDefault();
+    if (e.pointerType === 'touch') return;
+
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    mouse.x = sx;
+    mouse.y = sy;
+    mouse.inside = true;
+
+    const wp = unprojectPlane(sx, sy, 0, cam, viewW, viewH);
+    mouse.worldX = wp.x;
+    mouse.worldZ = wp.z;
+    const coordsEl = document.getElementById('readout-coords');
+    if (coordsEl) {
+      coordsEl.textContent =
+        `X: ${wp.x >= 0 ? '+' : ''}${wp.x.toFixed(1).padStart(6, '0')}  Z: ${wp.z >= 0 ? '+' : ''}${wp.z.toFixed(1).padStart(6, '0')}`;
+    }
+
+    if (drag) {
+      const dx = sx - drag.prevX;
+      const dy = sy - drag.prevY;
+      drag.prevX = sx;
+      drag.prevY = sy;
+
+      if (drag.type === 'orbit') {
+        if (Math.hypot(dx, dy) > 1.5) drag.moved = true;
+        cam.yaw -= dx * MOUSE_ORBIT_SENS;
+        cam.pitch = clamp(cam.pitch + dy * MOUSE_ORBIT_SENS, 0.14, Math.PI / 2);
+      } else if (drag.type === 'pan') {
+        const cur = unprojectPlane(sx, sy, 0, cam, viewW, viewH);
+        const wxDelta = clamp(cur.x - drag.grabX, -280, 280);
+        const wzDelta = clamp(cur.z - drag.grabZ, -280, 280);
+        cam.targetX = clamp(cam.targetX - wxDelta, -1600, 1600);
+        cam.targetZ = clamp(cam.targetZ - wzDelta, -1600, 1600);
+      } else if (!isReadOnly && editorHooks?.onPointerMove) {
+        editorHooks.onPointerMove(sx, sy);
+      }
+      updateTooltip();
+      return;
+    }
+
+    const hit = hitTest(sx, sy, 1);
+    hovered = hit ? { kind: hit.kind, id: hit.id } : null;
+    updateCursorStyle();
+    updateTooltip();
+  }, { passive: false });
+
+  canvas.addEventListener('pointerup', e => {
+    if (e.pointerType === 'touch') return;
+    if (drag) {
+      if (drag.type === 'orbit' && !drag.moved && selected) {
+        selected = null;
+        if (isReadOnly) renderReadOnlyInfo();
+        else if (editorHooks?.onSelectionCleared) editorHooks.onSelectionCleared();
+      }
+      if (!isReadOnly && editorHooks?.onPointerUp) {
+        editorHooks.onPointerUp(drag);
+      }
+      drag = null;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      updateCursorStyle();
+    }
+  });
+
+  /* --- MOBILE MULTI-TOUCH GESTURE HANDLERS (1-finger orbit/tap/drag, 2-finger 1:1 pan + pinch-to-zoom) --- */
+  function getTouchCoords(touch, rect) {
+    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+  }
+
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    camAnim = null;
+    const rect = canvas.getBoundingClientRect();
+
+    if (e.touches.length === 1) {
+      const p = getTouchCoords(e.touches[0], rect);
+      mouse.x = p.x;
+      mouse.y = p.y;
+      mouse.inside = true;
+      const wp = unprojectPlane(p.x, p.y, 0, cam, viewW, viewH);
+      mouse.worldX = wp.x;
+      mouse.worldZ = wp.z;
+
+      const hit = (mode === 'select' && selected) ? hitTest(p.x, p.y, 1.4) : null;
+      let subMode = 'orbit';
+      let dragEntity = null;
+
+      if (!isReadOnly && mode === 'select' && hit && selected &&
+          hit.kind === selected.kind && hit.id === selected.id &&
+          (hit.kind === 'system' || hit.kind === 'sector')) {
+        subMode = hit.kind === 'system' ? 'move-system' : 'move-sector';
+        dragEntity = { kind: hit.kind, id: hit.id, yConst: hit.entity.y || 0, pushed: false };
+      }
+
+      touchState = {
+        fingers: 1,
+        subMode,
+        dragEntity,
+        prevX: p.x,
+        prevY: p.y,
+        startX: p.x,
+        startY: p.y,
+        moved: false
+      };
+    } else if (e.touches.length >= 2) {
+      const p0 = getTouchCoords(e.touches[0], rect);
+      const p1 = getTouchCoords(e.touches[1], rect);
+      const midX = (p0.x + p1.x) * 0.5;
+      const midY = (p0.y + p1.y) * 0.5;
+      const dist = Math.max(8, Math.hypot(p1.x - p0.x, p1.y - p0.y));
+      touchState = {
+        fingers: 2,
+        prevMidX: midX,
+        prevMidY: midY,
+        prevDist: dist,
+        moved: true
+      };
+    }
+    updateTooltip();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!touchState) return;
+    const rect = canvas.getBoundingClientRect();
+
+    if (e.touches.length >= 2) {
+      const p0 = getTouchCoords(e.touches[0], rect);
+      const p1 = getTouchCoords(e.touches[1], rect);
+      const midX = (p0.x + p1.x) * 0.5;
+      const midY = (p0.y + p1.y) * 0.5;
+      const dist = Math.max(8, Math.hypot(p1.x - p0.x, p1.y - p0.y));
+
+      if (touchState.fingers !== 2) {
+        touchState = { fingers: 2, prevMidX: midX, prevMidY: midY, prevDist: dist, moved: true };
+        return;
+      }
+
+      // 1:1 Pan + Pinch-to-Zoom locking the world point at midpoint between fingers
+      const nyPrev = -(touchState.prevMidY - viewH * 0.5) / cam.zoom;
+      const denomPrev = Math.sin(cam.pitch) * cam.persp - nyPrev * Math.cos(cam.pitch);
+      const scaleFactor = dist / Math.max(8, touchState.prevDist);
+
+      if (Math.abs(denomPrev) > 140) {
+        const wxBefore = unprojectPlane(touchState.prevMidX, touchState.prevMidY, 0, cam, viewW, viewH);
+        cam.zoom = clamp(cam.zoom * scaleFactor, 0.25, 5.5);
+        cam.targetZoom = cam.zoom;
+        const wxAfter = unprojectPlane(midX, midY, 0, cam, viewW, viewH);
+        const dWX = clamp(wxAfter.x - wxBefore.x, -320, 320);
+        const dWZ = clamp(wxAfter.z - wxBefore.z, -320, 320);
+        cam.targetX = clamp(cam.targetX - dWX, -1600, 1600);
+        cam.targetZ = clamp(cam.targetZ - dWZ, -1600, 1600);
+      } else {
+        // Fallback screen-delta pan when looking near horizon at shallow pitch
+        cam.zoom = clamp(cam.zoom * scaleFactor, 0.25, 5.5);
+        cam.targetZoom = cam.zoom;
+        const dmx = midX - touchState.prevMidX;
+        const dmy = midY - touchState.prevMidY;
+        const panScale = 1 / Math.max(0.2, cam.zoom);
+        const rx = -dmx * panScale;
+        const rz = (dmy * panScale) / Math.max(0.32, Math.sin(cam.pitch));
+        const cy = Math.cos(cam.yaw);
+        const sy = Math.sin(cam.yaw);
+        cam.targetX = clamp(cam.targetX + rx * cy + rz * sy, -1600, 1600);
+        cam.targetZ = clamp(cam.targetZ - rx * sy + rz * cy, -1600, 1600);
+      }
+
+      touchState.prevMidX = midX;
+      touchState.prevMidY = midY;
+      touchState.prevDist = dist;
+      return;
+    }
+
+    if (e.touches.length === 1 && touchState.fingers === 1) {
+      const p = getTouchCoords(e.touches[0], rect);
+      const dx = p.x - touchState.prevX;
+      const dy = p.y - touchState.prevY;
+      touchState.prevX = p.x;
+      touchState.prevY = p.y;
+
+      mouse.x = p.x;
+      mouse.y = p.y;
+      const wp = unprojectPlane(p.x, p.y, 0, cam, viewW, viewH);
+      mouse.worldX = wp.x;
+      mouse.worldZ = wp.z;
+
+      const coordsEl = document.getElementById('readout-coords');
+      if (coordsEl) {
+        coordsEl.textContent =
+          `X: ${wp.x >= 0 ? '+' : ''}${wp.x.toFixed(1).padStart(6, '0')}  Z: ${wp.z >= 0 ? '+' : ''}${wp.z.toFixed(1).padStart(6, '0')}`;
+      }
+
+      if (Math.hypot(p.x - touchState.startX, p.y - touchState.startY) > 6) {
+        touchState.moved = true;
+      }
+
+      if (touchState.subMode === 'orbit') {
+        cam.yaw -= dx * TOUCH_ORBIT_SENS;
+        cam.pitch = clamp(cam.pitch + dy * TOUCH_ORBIT_SENS, 0.14, Math.PI / 2);
+      } else if (!isReadOnly && touchState.dragEntity && editorHooks?.onTouchDragEntity) {
+        editorHooks.onTouchDragEntity(touchState.dragEntity, p.x, p.y);
+      }
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+
+    if (e.touches.length === 1) {
+      // Transition cleanly from 2 fingers down to 1 without jumping
+      const p = getTouchCoords(e.touches[0], rect);
+      touchState = {
+        fingers: 1,
+        subMode: 'orbit',
+        dragEntity: null,
+        prevX: p.x,
+        prevY: p.y,
+        startX: p.x,
+        startY: p.y,
+        moved: true
+      };
+      return;
+    }
+
+    if (e.touches.length === 0 && touchState) {
+      if (touchState.fingers === 1 && !touchState.moved) {
+        const sx = touchState.startX;
+        const sy = touchState.startY;
+        if (mode === 'ruler') {
+          handleRulerTap(sx, sy, 1.8);
+        } else {
+          const hit = hitTest(sx, sy, 1.8);
+          if (!isReadOnly && editorHooks?.onTouchTap && editorHooks.onTouchTap(sx, sy, hit)) {
+            // handled by editor
+          } else if (hit && (hit.kind === 'system' || hit.kind === 'sector' || hit.kind === 'hyperline')) {
+            selected = { kind: hit.kind, id: hit.id };
+            hovered = { kind: hit.kind, id: hit.id };
+            if (isReadOnly) renderReadOnlyInfo();
+            else if (editorHooks?.onSyncAll) editorHooks.onSyncAll();
+          } else if (selected) {
+            selected = null;
+            hovered = null;
+            if (isReadOnly) renderReadOnlyInfo();
+            else if (editorHooks?.onSelectionCleared) editorHooks.onSelectionCleared();
+          }
+        }
+      } else if (!isReadOnly && touchState.dragEntity?.pushed && editorHooks?.onPointerUp) {
+        editorHooks.onPointerUp({ pushed: true });
+      }
+      touchState = null;
+      mouse.inside = false;
+      updateTooltip();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchcancel', () => {
+    touchState = null;
+    mouse.inside = false;
+    updateTooltip();
+  }, { passive: false });
+
+  canvas.addEventListener('pointerleave', () => {
+    mouse.inside = false;
+    if (!drag) hovered = null;
+    updateTooltip();
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    camAnim = null;
+    const factor = Math.exp(-e.deltaY * 0.0011);
+    cam.targetZoom = clamp(cam.targetZoom * factor, 0.25, 5.5);
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    if (e.key === 'Escape') {
+      connectFromId = null;
+      rulerStart = null;
+      rulerEnd = null;
+      setMode('select');
+      return;
+    }
+
+    if (isReadOnly) {
+      if (e.key === '1') setMode('select');
+      if (e.key === '2' || e.key === '5') setMode('ruler');
+      return;
+    }
+
+    if (editorHooks?.onKeyDown) editorHooks.onKeyDown(e);
+  });
+
+  function bindCoreEvents() {
+    window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(document.getElementById('viewport-wrap'));
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash || '';
+      if (h.startsWith('#p=') || h.startsWith('#m=') || h.startsWith('#view=') || h.startsWith('#src=')) {
+        window.location.reload();
+      }
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+    });
+    const btnCrtTop = document.getElementById('btn-crt-top');
+    if (btnCrtTop) btnCrtTop.addEventListener('click', () => setCrt(!state.meta.crt));
+    document.getElementById('chk-crt-layer').addEventListener('change', e => setCrt(e.target.checked));
+
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      const collapsed = sb.classList.toggle('collapsed');
+      document.getElementById('btn-toggle-sidebar').textContent = collapsed ? '◂ ПАНЕЛЬ' : 'ПАНЕЛЬ ▸';
+      setTimeout(resizeCanvas, 200);
+    });
+
+    document.querySelectorAll('#hud-tools [data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    const goTop = () => animateCamera({ targetX: cam.targetX, targetZ: cam.targetZ, yaw: 0, pitch: Math.PI / 2, zoom: cam.zoom });
+    const goIso = () => animateCamera({ targetX: cam.targetX, targetZ: cam.targetZ, yaw: DEFAULT_CAM.yaw, pitch: DEFAULT_CAM.pitch, zoom: cam.zoom });
+    const goReset = () => animateCamera({ ...DEFAULT_CAM });
+
+    document.getElementById('cam-top').addEventListener('click', goTop);
+    document.getElementById('cam-iso').addEventListener('click', goIso);
+    document.getElementById('cam-reset').addEventListener('click', goReset);
+    document.getElementById('cam-top-2').addEventListener('click', goTop);
+    document.getElementById('cam-iso-2').addEventListener('click', goIso);
+    document.getElementById('cam-reset-2').addEventListener('click', goReset);
+
+    document.querySelectorAll('[data-layer]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        state.meta.layers[chk.dataset.layer] = chk.checked;
+      });
+    });
+
+    document.querySelectorAll('#border-style-group [data-bstyle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.meta.borderStyle = btn.dataset.bstyle;
+        syncLayersUI();
+      });
+    });
+
+    document.getElementById('btn-export-png').addEventListener('click', exportHighResPNG);
+  }
+
+  window.__ASTRA__ = {
+    getState: () => state,
+    setState: s => { state = normalizeLoadedState(s); markBordersDirty(); },
+    getCam: () => cam,
+    DEFAULT_CAM,
+    getMode: () => mode,
+    getSelected: () => selected,
+    setSelected: s => { selected = s; },
+    getHovered: () => hovered,
+    setHovered: h => { hovered = h; },
+    getConnectFromId: () => connectFromId,
+    setConnectFromId: id => { connectFromId = id; },
+    getRuler: () => ({ start: rulerStart, end: rulerEnd }),
+    clearRuler: () => { rulerStart = null; rulerEnd = null; },
+    getDrag: () => drag,
+    setDrag: d => { drag = d; },
+    getViewSize: () => ({ w: viewW, h: viewH }),
+    setEditorHooks: hooks => { editorHooks = hooks; },
+    markBordersDirty,
+    getFaction,
+    getSystem,
+    unprojectPlane,
+    animateCamera,
+    updateTooltip,
+    updateCursorStyle,
+    setTheme,
+    setCrt,
+    setMode,
+    syncLayersUI,
+    syncCoreUI,
+    compressCompactMap,
+    uid,
+    deepClone,
+    dist2D,
+    clamp,
+    escHtml,
+    ICON_TYPES,
+    LINE_TYPES,
+    PALETTE_PRESETS
+  };
+
+  function applyReadOnlyDOM() {
+    document.body.setAttribute('data-readonly', '1');
+    document.querySelectorAll('[data-editor-only]').forEach(el => el.remove());
+    const btnSel = document.getElementById('btn-mode-select');
+    if (btnSel) {
+      btnSel.textContent = '1 ОСМОТР';
+      btnSel.title = 'Просмотр систем [1]';
+    }
+    const btnRul = document.getElementById('btn-mode-ruler');
+    if (btnRul) {
+      btnRul.textContent = '2 ЛИНЕЙКА';
+      btnRul.title = 'Измерить расстояние [2]';
+    }
+    const hint = document.getElementById('hud-hint');
+    if (hint) {
+      hint.textContent = 'ЛКМ / 1 палец: вращение • ЛКМ (система): осмотр • Колесо / 2 пальца: зум и сдвиг • ПКМ / Shift: сдвиг';
+    }
+    const camTopBtn = document.getElementById('cam-top');
+    const camIsoBtn = document.getElementById('cam-iso');
+    if (camTopBtn) camTopBtn.textContent = '2D';
+    if (camIsoBtn) camIsoBtn.textContent = '2D+';
+  }
+
+  function applyLoadedPayload(payload) {
+    const loadedState = payload.state || payload;
+    if (!loadedState || !Array.isArray(loadedState.systems) || !Array.isArray(loadedState.factions)) {
+      throw new Error('Некорректная структура карты');
+    }
+    state = normalizeLoadedState(loadedState);
+    if (payload.camera) {
+      cam.targetX = payload.camera.targetX ?? 0;
+      cam.targetZ = payload.camera.targetZ ?? 0;
+      cam.yaw = payload.camera.yaw ?? DEFAULT_CAM.yaw;
+      cam.pitch = payload.camera.pitch ?? DEFAULT_CAM.pitch;
+      cam.zoom = payload.camera.zoom ?? DEFAULT_CAM.zoom;
+      cam.targetZoom = cam.zoom;
+    }
+    markBordersDirty();
+  }
+
+  async function bootstrap() {
+    if (isReadOnly) {
+      applyReadOnlyDOM();
+    }
+
+    // Collapse sidebar by default on mobile screens (< 768px)
+    if (window.innerWidth < 768) {
+      const sb = document.getElementById('sidebar');
+      const btn = document.getElementById('btn-toggle-sidebar');
+      if (sb) sb.classList.add('collapsed');
+      if (btn) btn.textContent = '◂ ПАНЕЛЬ';
+    }
+
+    if (hasEmbedded) {
+      try {
+        applyLoadedPayload(window.__ASTRA_EMBEDDED__);
+      } catch (err) {
+        console.error(err);
+      }
+    } else if (pMatch) {
+      const roBox = document.getElementById('ro-info-content');
+      if (roBox) roBox.innerHTML = `<div class="muted">Загрузка снимка карты...</div>`;
+      try {
+        const resp = await fetch(`https://dpaste.com/${pMatch[1]}.txt`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const txt = (await resp.text()).trim();
+        const payload = txt.startsWith('{') ? JSON.parse(txt) : await decompressCompactToken(txt);
+        applyLoadedPayload(payload);
+      } catch (err) {
+        state = createDemoState();
+        if (roBox) {
+          roBox.innerHTML = `<div class="status-msg warn show">Не удалось загрузить карту #p=${escHtml(pMatch[1])}: ${escHtml(err.message)}</div>`;
+        }
+      }
+    } else if (mMatch || viewMatch) {
+      const roBox = document.getElementById('ro-info-content');
+      if (roBox) roBox.innerHTML = `<div class="muted">Декодирование снимка карты...</div>`;
+      try {
+        const payload = mMatch
+          ? await decompressCompactToken(mMatch[1])
+          : await decompressLegacyViewToken(viewMatch[1]);
+        applyLoadedPayload(payload);
+      } catch (err) {
+        state = createDemoState();
+        if (roBox) {
+          roBox.innerHTML = `<div class="status-msg warn show">Ошибка загрузки ссылки: ${escHtml(err.message)}</div>`;
+        }
+      }
+    } else if (srcUrl) {
+      const roBox = document.getElementById('ro-info-content');
+      if (roBox) roBox.innerHTML = `<div class="muted">Загрузка карты с внешнего источника...</div>`;
+      try {
+        const resp = await fetch(srcUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        applyLoadedPayload(payload);
+      } catch (err) {
+        state = createDemoState();
+        if (roBox) {
+          roBox.innerHTML = `<div class="status-msg warn show">Не удалось загрузить карту по #src: ${escHtml(err.message)}</div>`;
+        }
+      }
+    }
+
+    resizeCanvas();
+    bindCoreEvents();
+    syncCoreUI();
+    setMode('select');
+    requestAnimationFrame(frameLoop);
+  }
+
+  bootstrap();
+})();
+</script>
+
+
+
+
+</body></html>
